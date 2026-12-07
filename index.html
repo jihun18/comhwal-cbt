@@ -56,7 +56,7 @@
     <div class="max-w-7xl mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2 min-w-0">
         <span class="px-2 py-0.5 rounded text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)] shrink-0">컴활 1급</span>
-        <h1 class="text-sm sm:text-base font-bold truncate">필기 마스터 (총 1,245문항)</h1>
+        <h1 class="text-xs sm:text-base font-bold truncate">필기 마스터<span class="hidden sm:inline"> (총 1,245문항)</span></h1>
       </div>
 
       <!-- Main Mode Navigation Tabs (Desktop/Tablet) -->
@@ -73,6 +73,9 @@
           <span class="text-[var(--muted-foreground)]">★</span>
           <span id="totalBookmarkedBadge" class="font-bold text-[var(--warning)]">0</span>
         </div>
+        <button id="openPlanBtn" type="button" class="px-2 sm:px-2.5 py-1 rounded-md border border-[var(--primary)] bg-[var(--background)] text-[var(--primary)] text-xs font-semibold hover:opacity-85 cursor-pointer touch-manipulation whitespace-nowrap" title="시험일 맞춤 커리큘럼">
+          D-Day 플랜
+        </button>
         <button id="openSyncBtn" type="button" class="px-2 sm:px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] text-xs font-medium hover:border-[var(--primary)] cursor-pointer touch-manipulation" title="PC↔폰 기록 백업/복원">
           백업·복원
         </button>
@@ -506,6 +509,42 @@
         <textarea id="importCodeBox" rows="3" placeholder="다른 기기에서 복사한 백업 코드를 여기에 붙여넣으세요..." class="w-full p-2.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[11px] font-mono"></textarea>
         <p id="importSyncMsg" class="hidden text-xs font-medium"></p>
       </div>
+    </div>
+  </div>
+
+  <!-- D-Day Study Plan Modal -->
+  <div id="planModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/50">
+    <div class="w-full max-w-xl max-h-[88vh] flex flex-col rounded-xl bg-[var(--card)] border border-[var(--border)] p-4 sm:p-5 space-y-3.5 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-[var(--border)] pb-3 shrink-0">
+        <div class="flex items-center gap-2 min-w-0">
+          <h3 class="text-base font-bold truncate">D-Day 맞춤 학습 플랜</h3>
+          <span id="planDDayBadge" class="hidden px-2 py-0.5 rounded-full text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)] shrink-0"></span>
+        </div>
+        <button id="closePlanBtn" type="button" class="px-2.5 py-1 rounded border border-[var(--border)] text-xs cursor-pointer shrink-0">닫기</button>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 shrink-0 bg-[var(--background)] border border-[var(--border)] rounded-lg p-2.5">
+        <label class="text-xs font-semibold text-[var(--muted-foreground)] flex items-center gap-2 flex-1 min-w-[180px]">
+          <span class="shrink-0">시험일</span>
+          <input id="examDateInput" type="date" class="w-full px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] text-xs sm:text-sm text-[var(--foreground)]" />
+        </label>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="savePlanDateBtn" type="button" class="px-3 py-1.5 rounded-md text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer touch-manipulation">플랜 생성</button>
+          <button id="resetPlanBtn" type="button" class="px-2.5 py-1.5 rounded-md text-xs font-medium border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer touch-manipulation">초기화</button>
+        </div>
+      </div>
+
+      <div id="planProgressWrap" class="hidden space-y-1.5 shrink-0">
+        <div class="flex items-center justify-between text-xs font-semibold">
+          <span id="planSummaryLabel" class="text-[var(--muted-foreground)]">커리큘럼 진행률</span>
+          <span id="planProgressText" class="tabular-nums text-[var(--primary)]">0 / 0일</span>
+        </div>
+        <div class="w-full h-2 rounded-full bg-[var(--background)] border border-[var(--border)] overflow-hidden">
+          <div id="planProgressBar" class="h-full rounded-full transition-all" style="width:0%; background-color: var(--primary);"></div>
+        </div>
+      </div>
+
+      <div id="planList" class="overflow-y-auto space-y-2.5 pr-1 flex-1 min-h-[160px]"></div>
     </div>
   </div>
 
@@ -2321,7 +2360,7 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
   }
 
   openSyncBtn.addEventListener("click", () => {
-    const payload = { v: 1, bm: bookmarks, pr: practiceAns, co: conceptDone };
+    const payload = { v: 1, bm: bookmarks, pr: practiceAns, co: conceptDone, pl: planState };
     exportCodeBox.value = encodeSyncData(payload);
     copySyncMsg.classList.add("hidden");
     importSyncMsg.classList.add("hidden");
@@ -2354,16 +2393,27 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
         bookmarks = { ...inBm };
         practiceAns = { ...inPr };
         conceptDone = { ...inCo };
+        if (parsed.pl && typeof parsed.pl === "object") {
+          planState = { date: parsed.pl.date || "", done: parsed.pl.done || {} };
+        }
       } else {
         bookmarks = { ...bookmarks, ...inBm };
         practiceAns = { ...practiceAns, ...inPr };
         conceptDone = { ...conceptDone, ...inCo };
+        if (parsed.pl && typeof parsed.pl === "object") {
+          planState = {
+            date: parsed.pl.date || planState.date || "",
+            done: { ...(planState.done || {}), ...(parsed.pl.done || {}) }
+          };
+        }
       }
       saveJson(LS_BM_KEY, bookmarks);
       saveJson(LS_PRAC_KEY, practiceAns);
       saveJson(LS_CONCEPT_KEY, conceptDone);
+      saveJson(LS_PLAN_KEY, planState);
 
       updateGlobalBookmarkCount();
+      updatePlanButtonBadge();
       if (currentTab === "practice") applyPracticeFilters(false);
       else if (currentTab === "exam") { renderExamQuestion(); renderOMR(); }
       else if (currentTab === "result") renderResultView();
@@ -2385,8 +2435,297 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
     applyImportedSync("overwrite");
   });
 
+  // ==================== D-DAY CURRICULUM PLAN ====================
+  const LS_PLAN_KEY = "cbt_plan_v1";
+  let planState = loadJson(LS_PLAN_KEY, { date: "", done: {} });
+  if (!planState || typeof planState !== "object") planState = { date: "", done: {} };
+  if (!planState.done) planState.done = {};
+
+  const openPlanBtn = document.getElementById("openPlanBtn");
+  const planModal = document.getElementById("planModal");
+  const closePlanBtn = document.getElementById("closePlanBtn");
+  const planDDayBadge = document.getElementById("planDDayBadge");
+  const examDateInput = document.getElementById("examDateInput");
+  const savePlanDateBtn = document.getElementById("savePlanDateBtn");
+  const resetPlanBtn = document.getElementById("resetPlanBtn");
+  const planProgressWrap = document.getElementById("planProgressWrap");
+  const planSummaryLabel = document.getElementById("planSummaryLabel");
+  const planProgressText = document.getElementById("planProgressText");
+  const planProgressBar = document.getElementById("planProgressBar");
+  const planList = document.getElementById("planList");
+
+  function parseLocalYMD(ymd) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ymd || "");
+    if (!m) return null;
+    return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  }
+
+  function getDiffDaysFromToday(ymd) {
+    const target = parseLocalYMD(ymd);
+    if (!target) return null;
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    return Math.round((target - today) / 86400000);
+  }
+
+  function formatMonthDay(baseDate, offsetDays) {
+    const d = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate() + offsetDays);
+    const w = ["일", "월", "화", "수", "목", "금", "토"][d.getDay()];
+    return `${d.getMonth() + 1}/${d.getDate()}(${w})`;
+  }
+
+  function updatePlanButtonBadge() {
+    const diff = getDiffDaysFromToday(planState.date);
+    if (diff === null) {
+      openPlanBtn.textContent = "D-Day 플랜";
+    } else if (diff > 0) {
+      openPlanBtn.textContent = `D-${diff} 플랜`;
+    } else if (diff === 0) {
+      openPlanBtn.textContent = "D-Day!";
+    } else {
+      openPlanBtn.textContent = `D+${Math.abs(diff)}`;
+    }
+  }
+
+  function buildCurriculum(ymd) {
+    const diff = getDiffDaysFromToday(ymd);
+    if (diff === null) return { status: "empty", days: [] };
+    if (diff < 0) return { status: "past", diff, days: [] };
+
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+    const cramPool = [
+      { phase: "벼락치기 1", title: "전 과목 핵심 개념 + 필수함수 30선", desc: "개념학습 '미완료' 카드를 훑고, 필수함수 30선으로 2과목 기본기 잡기", action: { tab: "summary", cSubj: "all" } },
+      { phase: "벼락치기 2", title: "최신 2026년 상시 01·02회 집중 풀이", desc: "연습 모드에서 바로 정답·해설 확인하며 빈출 패턴 익히기 (120문항)", action: { tab: "practice", exam: "2026-s01", subj: "all", status: "all" } },
+      { phase: "벼락치기 3", title: "2026 상시 03회 실전 모의고사 + 오답 복습", desc: "60분 타이머 실전 응시 후 틀린 문제·★ 체크 문제 최종 점검", action: { tab: "exam", exam: "2026-s03" } }
+    ];
+
+    const standardPool = [
+      { phase: "1단계 · 개념", title: "1과목(컴퓨터 일반) 핵심 개념 14장", desc: "Windows 11, CPU, 네트워크, AI 윤리 기본 이론 마스터", action: { tab: "summary", cSubj: "1" } },
+      { phase: "1단계 · 개념", title: "2과목(스프레드시트) 핵심 개념 12장", desc: "표시형식·오류값·찾기함수·배열수식·VBA 개념 정리", action: { tab: "summary", cSubj: "2" } },
+      { phase: "1단계 · 개념", title: "3과목(데이터베이스) 핵심 개념 12장", desc: "키·정규화·SQL·폼/보고서 속성·매크로 정복", action: { tab: "summary", cSubj: "3" } },
+      { phase: "1단계 · 유형", title: "종류·순서 10선 + 필수함수 30선", desc: "매회 출제되는 순서·함수 유형 40문항 다지기", action: { tab: "practice", exam: "topic-func30", subj: "all", status: "all" } },
+      { phase: "1단계 · 유형", title: "필수계산 20선 + 필수코드 25선", desc: "고급필터·배열수식 계산 & VBA 프로시저 45문항 정복", action: { tab: "practice", exam: "topic-code25", subj: "all", status: "all" } },
+      { phase: "2단계 · 함정", title: "잘못된 문장 찾기 200문제 (전반부)", desc: "'옳지 않은 것은?' 함정 선지 집중 훈련 (1~100번)", action: { tab: "practice", exam: "topic-wrong200", subj: "all", status: "unsolved" } },
+      { phase: "2단계 · 함정", title: "잘못된 문장 찾기 200문제 (후반부)", desc: "2·3과목 자주 나오는 오답 보기 구별하기 (101~200번)", action: { tab: "practice", exam: "topic-wrong200", subj: "all", status: "unsolved" } },
+      { phase: "2단계 · 기출", title: "2025년 상시 01회 실제 기출", desc: "연습 모드로 해설 확인하며 60문항 풀이", action: { tab: "practice", exam: "2025-s01", subj: "all", status: "all" } },
+      { phase: "2단계 · 기출", title: "2025년 상시 02·03회 실제 기출", desc: "출제 패턴 반복 숙달 (120문항)", action: { tab: "practice", exam: "2025-s02", subj: "all", status: "all" } },
+      { phase: "2단계 · 기출", title: "2025년 상시 04·05회 실제 기출", desc: "약점 과목 중심으로 120문항 집중 연습", action: { tab: "practice", exam: "2025-s04", subj: "all", status: "all" } },
+      { phase: "2단계 · 기출", title: "2025년 상시 06회 + 2020 실제 기출", desc: "현행 기출 기본기 완벽 점검", action: { tab: "practice", exam: "2025-s06", subj: "all", status: "all" } },
+      { phase: "2단계 · 최신", title: "2026년 상시 01회 최신 기출", desc: "최신 출제 경향 60문항 집중 풀이", action: { tab: "practice", exam: "2026-s01", subj: "all", status: "all" } },
+      { phase: "2단계 · 최신", title: "2026년 상시 02회 최신 기출", desc: "최신 기출 빈출 계산·SQL 확인", action: { tab: "practice", exam: "2026-s02", subj: "all", status: "all" } },
+      { phase: "3단계 · 실전", title: "60분 실전 모의고사 (2026 상시 03회)", desc: "실제 시험처럼 시간 재고 과락(40점↑)·평균(60점↑) 체크", action: { tab: "exam", exam: "2026-s03" } },
+      { phase: "3단계 · 실전", title: "60분 실전 모의고사 (2020.07 실제 기출)", desc: "공개 기출로 최종 시간 안배 및 실전 감각 점검", action: { tab: "exam", exam: "2020-07" } },
+      { phase: "3단계 · 복습", title: "틀린 문제 & ★ 체크한 문제 총정리", desc: "누적 오답과 체크 문항만 다시 풀며 취약점 제로화", action: { tab: "practice", exam: "all", subj: "all", status: "wrong" } },
+      { phase: "3단계 · 복습", title: "시험 직전 ★ 체크 + 개념 최종 점검", desc: "핵심 출제 포인트와 헷갈리는 개념 한 번 더 훑기", action: { tab: "practice", exam: "all", subj: "all", status: "bookmarked" } }
+    ];
+
+    const totalDays = Math.min(Math.max(diff, 1), 30);
+    const days = [];
+
+    if (totalDays <= 3) {
+      for (let d = 0; d < totalDays; d++) {
+        const srcIdx = totalDays === 1 ? 2 : (totalDays === 2 ? (d === 0 ? 0 : 2) : d);
+        const item = cramPool[srcIdx];
+        const title = totalDays === 1
+          ? "시험 직전 1일 총정리 (개념 + 2026 상시 01회 + 오답)"
+          : (totalDays === 2 && d === 1 ? "2026 상시 01~03회 모의고사 + 오답 총복습" : item.title);
+        days.push({
+          id: `d-${d + 1}`,
+          dayNum: d + 1,
+          dateLabel: formatMonthDay(today, d),
+          isToday: d === 0,
+          ...item,
+          title
+        });
+      }
+    } else {
+      for (let d = 0; d < totalDays; d++) {
+        const poolIdx = Math.min(
+          standardPool.length - 1,
+          Math.floor((d * standardPool.length) / totalDays)
+        );
+        // On long plans (>17 days), insert varied sessions/review for duplicate slots
+        let item = { ...standardPool[poolIdx] };
+        if (d > 0 && Math.floor(((d - 1) * standardPool.length) / totalDays) === poolIdx) {
+          if (item.action.tab === "summary") {
+            item = {
+              phase: item.phase,
+              title: `${item.action.cSubj}과목 기출 집중 연습 (약점 보완)`,
+              desc: `방금 본 ${item.action.cSubj}과목 개념을 실제 기출로 바로 적용해 보기`,
+              action: { tab: "practice", exam: "real", subj: item.action.cSubj, status: "unsolved" }
+            };
+          } else if (item.action.exam === "2025-s02") {
+            item = { ...item, title: "2025년 상시 03회 실제 기출", action: { tab: "practice", exam: "2025-s03", subj: "all", status: "all" } };
+          } else if (item.action.exam === "2025-s04") {
+            item = { ...item, title: "2025년 상시 05회 실제 기출", action: { tab: "practice", exam: "2025-s05", subj: "all", status: "all" } };
+          } else if (item.action.tab === "practice" && item.action.status !== "wrong") {
+            item = {
+              phase: "2단계 · 복습",
+              title: "누적 틀린 문제 중간 복습",
+              desc: "지금까지 푼 문제 중 틀린 문제만 골라 다시 풀기",
+              action: { tab: "practice", exam: "all", subj: "all", status: "wrong" }
+            };
+          } else {
+            item = {
+              phase: "3단계 · 실전",
+              title: "60분 실전 모의고사 (2025 상시 01회)",
+              desc: "모의고사 모드로 점수·과락 여부 최종 확인",
+              action: { tab: "exam", exam: "2025-s01" }
+            };
+          }
+        }
+        days.push({
+          id: `d-${d + 1}`,
+          dayNum: d + 1,
+          dateLabel: formatMonthDay(today, d),
+          isToday: d === 0,
+          ...item
+        });
+      }
+    }
+
+    return { status: "ok", diff, totalDays, days };
+  }
+
+  function navigateFromPlan(action) {
+    planModal.classList.add("hidden");
+    if (action.tab === "summary") {
+      cSubjVal = action.cSubj || "all";
+      cUnfinishedOnly = false;
+      cCardIdx = 0;
+      switchTab("summary");
+    } else if (action.tab === "practice") {
+      pExamVal = action.exam || "all";
+      pExamFilter.value = pExamVal;
+      pSubjVal = action.subj || "all";
+      pSubjFilter.value = pSubjVal;
+      pStatusVal = action.status || "all";
+      switchTab("practice");
+      applyPracticeFilters(true);
+    } else if (action.tab === "exam") {
+      if (action.exam && EXAM_BANK[action.exam]) {
+        examSessionSelect.value = action.exam;
+        currentExamSession = action.exam;
+        resetCurrentMockExam();
+      }
+      switchTab("exam");
+    }
+  }
+
+  function renderPlanModal() {
+    examDateInput.value = planState.date || "";
+    const cur = buildCurriculum(planState.date);
+    planList.innerHTML = "";
+
+    if (cur.status === "empty") {
+      planDDayBadge.classList.add("hidden");
+      planProgressWrap.classList.add("hidden");
+      planList.innerHTML = `
+        <div class="rounded-lg border border-dashed border-[var(--border)] p-6 text-center space-y-2">
+          <p class="text-sm font-semibold">시험 예정일을 선택해 주세요!</p>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+            날짜를 넣고 <strong>[플랜 생성]</strong>을 누르면 남은 기간(벼락치기 1~3일 / 단기 / 30일 완성)에 맞춰 매일 풀어야 할 개념·테마·기출 커리큘럼을 자동으로 짜드립니다.
+          </p>
+        </div>`;
+      return;
+    }
+
+    if (cur.status === "past") {
+      planDDayBadge.classList.remove("hidden");
+      planDDayBadge.textContent = `D+${Math.abs(cur.diff)}`;
+      planProgressWrap.classList.add("hidden");
+      planList.innerHTML = `
+        <div class="rounded-lg border border-[var(--border)] p-6 text-center space-y-2">
+          <p class="text-sm font-semibold">설정한 시험일이 이미 지났습니다.</p>
+          <p class="text-xs text-[var(--muted-foreground)]">위 날짜 선택기에서 새로운 시험 날짜를 고른 뒤 [플랜 생성]을 눌러주세요.</p>
+        </div>`;
+      return;
+    }
+
+    planDDayBadge.classList.remove("hidden");
+    planDDayBadge.textContent = cur.diff === 0 ? "D-Day!" : `D-${cur.diff}`;
+    planProgressWrap.classList.remove("hidden");
+
+    const doneCount = cur.days.filter(d => !!planState.done[d.id]).length;
+    const pct = cur.days.length ? Math.round((doneCount / cur.days.length) * 100) : 0;
+    const modeName = cur.totalDays <= 3 ? "초단기 벼락치기 코스" : (cur.totalDays <= 10 ? "단기 집중 합격 코스" : "체계적 완성 코스");
+    planSummaryLabel.textContent = `${modeName} (${cur.days.length}일 플랜)`;
+    planProgressText.textContent = `${doneCount} / ${cur.days.length}일 완료 (${pct}%)`;
+    planProgressBar.style.width = `${pct}%`;
+
+    cur.days.forEach(d => {
+      const isDone = !!planState.done[d.id];
+      const row = document.createElement("div");
+      row.className = "rounded-lg border p-3 space-y-2 transition-all";
+      row.style.borderColor = isDone ? "var(--success)" : (d.isToday ? "var(--primary)" : "var(--border)");
+      row.style.backgroundColor = isDone
+        ? "color-mix(in srgb, var(--success) 6%, var(--background))"
+        : (d.isToday ? "color-mix(in srgb, var(--primary) 6%, var(--background))" : "var(--background)");
+
+      row.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-1.5">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span class="px-2 py-0.5 rounded text-[11px] font-bold shrink-0 ${d.isToday ? "bg-[var(--primary)] text-[var(--primary-foreground)]" : "bg-[var(--secondary)] text-[var(--secondary-foreground)]"}">
+              ${d.isToday ? "오늘 · " : ""}Day ${d.dayNum} (${d.dateLabel})
+            </span>
+            <span class="text-[11px] font-semibold text-[var(--muted-foreground)] truncate">${escapeHtml(d.phase)}</span>
+          </div>
+          <button data-pdone type="button" class="px-2 py-0.5 rounded text-[11px] font-semibold border cursor-pointer touch-manipulation shrink-0" style="${isDone ? "border-color: var(--success); background: var(--success); color: #ffffff;" : "border-color: var(--border); background: var(--card); color: var(--foreground);"}">
+            ${isDone ? "✓ 완료됨" : "☐ 완료"}
+          </button>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-xs sm:text-sm font-bold leading-snug">${escapeHtml(d.title)}</div>
+            <div class="text-[11px] sm:text-xs text-[var(--muted-foreground)] leading-snug mt-0.5">${escapeHtml(d.desc)}</div>
+          </div>
+          <button data-pgo type="button" class="shrink-0 px-2.5 py-1.5 rounded-md text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer touch-manipulation whitespace-nowrap">
+            공부하기 →
+          </button>
+        </div>`;
+
+      row.querySelector("[data-pdone]").addEventListener("click", () => {
+        if (planState.done[d.id]) delete planState.done[d.id];
+        else planState.done[d.id] = true;
+        saveJson(LS_PLAN_KEY, planState);
+        renderPlanModal();
+      });
+      row.querySelector("[data-pgo]").addEventListener("click", () => navigateFromPlan(d.action));
+      planList.appendChild(row);
+    });
+  }
+
+  openPlanBtn.addEventListener("click", () => {
+    renderPlanModal();
+    planModal.classList.remove("hidden");
+  });
+  closePlanBtn.addEventListener("click", () => planModal.classList.add("hidden"));
+  planModal.addEventListener("click", e => { if (e.target === planModal) planModal.classList.add("hidden"); });
+
+  savePlanDateBtn.addEventListener("click", () => {
+    const val = examDateInput.value;
+    if (!val) { alert("시험 날짜를 먼저 선택해 주세요."); return; }
+    if (planState.date !== val) {
+      planState = { date: val, done: {} };
+    }
+    saveJson(LS_PLAN_KEY, planState);
+    updatePlanButtonBadge();
+    renderPlanModal();
+  });
+
+  resetPlanBtn.addEventListener("click", () => {
+    if (!confirm("설정한 시험일과 플랜 완료 체크를 초기화할까요?")) return;
+    planState = { date: "", done: {} };
+    saveJson(LS_PLAN_KEY, planState);
+    updatePlanButtonBadge();
+    renderPlanModal();
+  });
+
   // Init
   updateGlobalBookmarkCount();
+  updatePlanButtonBadge();
   renderTimer();
   startTimer();
   switchTab("practice");
