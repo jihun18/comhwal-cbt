@@ -445,7 +445,11 @@
           <button data-csubj="2" class="c-subj-btn px-2.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer touch-manipulation">2과목</button>
           <button data-csubj="3" class="c-subj-btn px-2.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer touch-manipulation">3과목</button>
           <button id="cUnfinishedToggle" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] cursor-pointer touch-manipulation">미완료만 보기</button>
-          <button id="cViewModeBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-[var(--primary)] text-[var(--primary)] bg-[var(--background)] cursor-pointer touch-manipulation">목록으로 보기</button>
+          <div class="inline-flex rounded-lg border border-[var(--border)] bg-[var(--background)] p-0.5">
+            <button data-cview="card" type="button" class="c-view-btn px-2 py-1 rounded-md text-xs font-medium cursor-pointer touch-manipulation">한 장씩</button>
+            <button data-cview="list" type="button" class="c-view-btn px-2 py-1 rounded-md text-xs font-medium cursor-pointer touch-manipulation">목록</button>
+            <button data-cview="cheat" type="button" class="c-view-btn px-2 py-1 rounded-md text-xs font-medium cursor-pointer touch-manipulation">📋 치트시트</button>
+          </div>
         </div>
         <div class="flex items-center gap-2 w-full sm:w-auto">
           <input id="cSearchInput" type="search" placeholder="개념·함수·SQL 키워드 검색..." class="w-full sm:w-64 px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs sm:text-sm text-[var(--foreground)]" />
@@ -2118,9 +2122,100 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
     { id: "c3-12", subj: 3, cat: "6. Access 보고서·매크로·VBA/ADO", title: "보고서 구역·계산식·매크로·VBA/ADO/ODBC", body: "보고서 구역: 보고서 머리글(맨 앞 1회, 표지 제목), 페이지 머리글(매 페이지), 그룹 머리글/바닥글(그룹별 요약), 본문(각 레코드 반복). 계산식은 =으로 시작, 필드는 대괄호 [필드명], 연결은 &. 누적 합계 속성의 [모두]는 페이지와 무관하게 끝까지 누적합니다.", tip: "매크로: RunApp(외부 프로그램 실행) vs RunCommand(Access 내장 명령) vs RunSQL(SQL 실행), OpenReport(미리보기·인쇄). VBA: Dim a, b, c As Integer면 a·b는 Variant, c만 Integer / Long은 4바이트 / CDate(날짜 변환) / Recordset BOF(첫 레코드 앞)·EOF(끝 뒤) / 도메인 함수(DLookup, DCount, DMin, DHAP은 없음) / ADO ConnectionString(연결 문자열 속성) / ODBC(이종 DB 표준 접속 규격)." }
   ];
 
+  // ==================== EXAM-ROOM CHEAT SHEETS ====================
+  const CHEAT_SHEETS = [
+    {
+      subj: 1,
+      title: "1과목 · Windows 10/11 단축키 & 네트워크 명령어",
+      rows: [
+        ["Shift + Delete", "휴지통을 거치지 않고 즉시 영구 삭제 (네트워크 드라이브도 바로 삭제)"],
+        ["Ctrl+클릭 / Shift+클릭", "비연속 파일 선택(Ctrl) vs 연속 범위 선택(Shift)"],
+        ["Alt+F4 / Alt+Tab / Alt+Space", "활성 창 닫기 / 작업 전환 / 창 제어 메뉴"],
+        ["Ctrl+Shift+Esc / Win+Pause", "작업 관리자 직접 열기 / 시스템 정보 창 열기"],
+        ["ping", "원격 호스트와 네트워크 연결 상태·응답 시간 확인 (ICMP)"],
+        ["tracert", "목적지 서버까지 거치는 라우터 경로 및 각 구간 왕복 시간 추적"],
+        ["netstat", "현재 내 컴퓨터에 연결된 다른 컴퓨터의 IP·포트·프로토콜 상태 확인"],
+        ["ipconfig (/all)", "현재 PC의 IP 주소, 서브넷 마스크, 게이트웨이, MAC(물리적 주소) 확인"]
+      ]
+    },
+    {
+      subj: 1,
+      title: "1과목 · IPv4/IPv6 · 암호화 · 메모리 · 장비 비교",
+      rows: [
+        ["IPv4 vs IPv6", "IPv4: 32비트(8×4, 10진수, 점. 구분) / IPv6: 128비트(16×8, 16진수, 콜론: 구분, 유니·멀티·애니캐스트)"],
+        ["대칭키 vs 공개키", "대칭키(DES/AES): 암호화=복호화 같은 키, 빠름 / 공개키(RSA): 공개키 암호화+비밀키 복호화, 키 분배 쉬움·느림"],
+        ["해밍 vs 패리티 코드", "패리티: 1비트 오류 검출만 가능(교정 X) / 해밍(Hamming): 2비트 검출 + 1비트 자동 교정"],
+        ["휘발성 vs 비휘발성", "휘발성: 레지스터, 캐시(SRAM), RAM(DRAM) / 비휘발성: ROM, 플래시(USB/SSD), HDD, 광디스크"],
+        ["CPU 레지스터", "PC(다음 명령 주소), IR(현재 명령 기억), MAR(기억장치 번지), MBR(입출력 자료 임시 저장)"],
+        ["네트워크 장비", "리피터(신호 증폭), 브리지(LAN 간 연결·MAC 기반), 라우터(최적 경로 선택), 게이트웨이(이기종 프로토콜 변환)"],
+        ["스니핑/스푸핑/DDoS", "스니핑(패킷 엿보기) / 스푸핑(신원 위장) / DDoS(다수 장비로 대량 패킷 전송해 서버 마비)"],
+        ["웹·AI 필수 용어", "HTTP 404(찾을 수 없음)·403(접근 금지), XML(사용자 정의 태그 가능), LLM(거대언어모델)·OCR(문자인식)"]
+      ]
+    },
+    {
+      subj: 2,
+      title: "2과목 · 엑셀 오류값 7종 & 필수 함수 공식",
+      rows: [
+        ["#DIV/0! / #VALUE!", "0으로 나눌 때 / 숫자 자리에 잘못된 문자형 인수 사용 시"],
+        ["#N/A / #REF!", "찾기 함수에 일치하는 값 없음 / 삭제된 셀 등 유효하지 않은 셀 참조"],
+        ["#NUM! / #NULL! / #NAME?", "수치 범위 초과 오류 / 두 영역의 교차점 없음(공백) / 잘못된 함수·이름 철자"],
+        ["VLOOKUP(찾을값, 범위, 열, 0/1)", "0(FALSE)=정확히 일치 / 1(TRUE)=첫 열 오름차순 정렬 시 이하 최댓값"],
+        ["INDEX vs OFFSET", "INDEX(범위, 행, 열)=1부터 순번 / OFFSET(기준, 행이동, 열이동)=0부터 상대 이동"],
+        ["SUMPRODUCT(배열1, 배열2)", "대응하는 원소끼리 곱한 뒤 모두 더함 (조건부 곱합에도 자주 출제)"],
+        ["FREQUENCY(데이터, 구간)", "구간별 빈도수 배열 반환 (반드시 Ctrl+Shift+Enter 배열수식으로 입력)"],
+        ["MMULT / MDETERM", "MMULT(배열1, 배열2)=두 행렬의 곱 / MDETERM(배열)=행렬식(2×2는 ad-bc)"],
+        ["PMT(이율, 횟수, 현재, 미래, 0/1)", "월 납입액 계산 시 연이율÷12, 년수×12 적용 (월말=0, 월초=1, 유출은 음수)"],
+        ["D함수(DCOUNT/DCOUNTA/DSUM)", "(데이터범위, 열번호/필드명, 조건범위) — DCOUNT=숫자만, DCOUNTA=공백 아닌 셀 수"]
+      ]
+    },
+    {
+      subj: 2,
+      title: "2과목 · 표시 형식 · 배열수식 · 단축키 · VBA 핵심",
+      rows: [
+        ["표시 형식 4구역", "양수 ; 음수 ; 0 ; 텍스트 (예: #,##0;[빨강]-#,##0;\"-\";@\"님\")"],
+        ["0 vs # vs , vs _", "0=빈 자리에 0 채움 / #=유효 숫자만 / 맨 뒤 쉼표(,)=1,000단위 생략 / _문자=해당 문자 폭 공백"],
+        ["채우기 핸들", "문자=복사 / 날짜=1일씩 증가 / 숫자 1개=복사 / 숫자 2개=등차 / 문자+숫자=숫자만 +1"],
+        ["셀·시트 이동 단축키", "Home(A열) / Ctrl+Home(A1) / Ctrl+PageDown(다음 시트) / Ctrl+F2(인쇄 미리보기)"],
+        ["배열수식 규칙", "수식 입력 후 Ctrl+Shift+Enter({ } 자동 생성), 열 구분=쉼표(,), 행 구분=세미콜론(;)"],
+        ["고급 필터 조건", "같은 행=AND, 다른 행=OR / 수식 조건 시 첫 셀(조건 머리글)은 원본 필드명과 다르게 입력"],
+        ["부분합 & 피벗 테이블", "부분합 전 반드시 기준 열 정렬 필수 / 피벗은 원본 수정 시 [새로 고침] 해야 반영"],
+        ["VBA 필수 문법", "Alt+F11(편집기), Alt+F8(매크로), CurrentRegion(인접 데이터 영역), MsgBox(본문, 단추+아이콘, 제목 / 1=확인·취소, 48=경고, 64=정보)"]
+      ]
+    },
+    {
+      subj: 3,
+      title: "3과목 · SQL 문법 · 정규화 · 키 · 무결성 총정리",
+      rows: [
+        ["SQL 실행 순서/구조", "SELECT [DISTINCT] 필드 FROM 테이블 WHERE 조건 GROUP BY 필드 HAVING 그룹조건 ORDER BY 필드 [ASC|DESC]"],
+        ["WHERE vs HAVING", "WHERE=개별 레코드 조건 / HAVING=GROUP BY로 묶은 뒤 집계(Count, Sum, Avg) 조건"],
+        ["ORDER BY 다중 정렬", "ORDER BY 학과, 평균 DESC → 학과는 오름차순(ASC 생략 기본), 평균만 내림차순"],
+        ["Like 와일드카드 (Access)", "* (0글자 이상, 예: Like \"김*\") / ? (1글자) / # (숫자 1글자). = 대신 반드시 Like 사용"],
+        ["카티션 곱 (FROM A, B)", "조인 조건 없을 때: 필드 수 = (A필드 + B필드), 레코드 수 = (A레코드 × B레코드)"],
+        ["DDL / DML / DCL", "DDL(구조: CREATE, ALTER, DROP) / DML(조작: SELECT, INSERT, UPDATE, DELETE) / DCL(권한: GRANT, REVOKE)"],
+        ["키(Key) 종류", "슈퍼키(유일) → 후보키(유일+최소) → 기본키(PK, Null·중복 불가) / 대체키(나머지 후보키) / 외래키(FK, 중복·Null 가능)"],
+        ["정규화 1·2·3NF", "1NF(원자값) → 2NF(부분 함수 종속 제거) → 3NF(이행 함수 종속 제거) → BCNF(결정자 모두 후보키)"],
+        ["개체·참조 무결성", "개체=기본키 Null/중복 금지 / 참조=외래키는 존재하지 않는 부모 기본키 참조 불가"]
+      ]
+    },
+    {
+      subj: 3,
+      title: "3과목 · Access 폼·보고서 속성 & VBA 데이터 크기",
+      rows: [
+        ["차수(Degree) vs 카디널리티", "차수=속성(필드/열) 개수 / 카디널리티=튜플(레코드/행) 개수"],
+        ["폼 핵심 속성", "RecordSource(테이블/쿼리/SQL만, 폼 X), AutoCenter(가운데 배치), AutoResize(한 레코드 크기 맞춤), 탭 정지=아니요(Tab 건너뛰기)"],
+        ["컨트롤 원본·외부 참조", "계산식은 =으로 시작, 필드는 [필드명], 연결은 &. 다른 폼 참조: =Forms!폼이름!컨트롤이름"],
+        ["보고서 구역 5가지", "보고서 머리글(맨 앞 1회) / 페이지 머리글(매 페이지) / 그룹 머리글·바닥글(그룹별) / 본문(레코드마다)"],
+        ["일련번호 & 누적 합계", "컨트롤 원본 =1 + 누적 합계='그룹'(그룹별 순번) 또는 '모두'(전체 순번) / 중복 내용 숨기기='예'"],
+        ["도메인 함수 괄호 규칙", "DCount(\"필드\", \"테이블\", \"조건\") — 모든 인수를 큰따옴표(\" \")로 묶음 (날짜 조건은 #2026-01-01#)"],
+        ["Recordset BOF / EOF", "BOF=첫 레코드 앞 / EOF=마지막 레코드 뒤 (빈 레코드셋은 BOF=True AND EOF=True)"],
+        ["VBA 자료형 크기", "Boolean(2B), Integer(2B), Long(4B), Single(4B), Double(8B), Date(8B), Currency(8B) / Dim a, b As Integer면 a는 Variant"]
+      ]
+    }
+  ];
+
   // ==================== CONCEPT STUDY LOGIC ====================
   const LS_CONCEPT_VIEW_KEY = "cbt_concept_view_v1";
-  let cViewMode = loadJson(LS_CONCEPT_VIEW_KEY, "card"); // "card" | "list"
+  let cViewMode = loadJson(LS_CONCEPT_VIEW_KEY, "card"); // "card" | "list" | "cheat"
   let cCardIdx = 0;
   let cSubjVal = "all";
   let cUnfinishedOnly = false;
@@ -2130,7 +2225,7 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
   const cSubjectProgressGrid = document.getElementById("cSubjectProgressGrid");
   const cSubjBtns = document.querySelectorAll(".c-subj-btn");
   const cUnfinishedToggle = document.getElementById("cUnfinishedToggle");
-  const cViewModeBtn = document.getElementById("cViewModeBtn");
+  const cViewBtns = document.querySelectorAll(".c-view-btn");
   const cSearchInput = document.getElementById("cSearchInput");
   const cResetBtn = document.getElementById("cResetBtn");
   const conceptContainer = document.getElementById("conceptContainer");
@@ -2172,12 +2267,67 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
         ? "c-subj-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer touch-manipulation bg-[var(--primary)] text-[var(--primary-foreground)]"
         : "c-subj-btn px-2.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer touch-manipulation bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)]";
     });
+    cUnfinishedToggle.classList.toggle("hidden", cViewMode === "cheat");
     cUnfinishedToggle.style.borderColor = cUnfinishedOnly ? "var(--primary)" : "var(--border)";
     cUnfinishedToggle.style.color = cUnfinishedOnly ? "var(--primary)" : "var(--muted-foreground)";
     cUnfinishedToggle.style.fontWeight = cUnfinishedOnly ? "700" : "500";
-    cViewModeBtn.textContent = cViewMode === "card" ? "목록으로 보기" : "한 장씩 보기";
+    cViewBtns.forEach(btn => {
+      const active = btn.dataset.cview === cViewMode;
+      btn.className = active
+        ? "c-view-btn px-2 py-1 rounded-md text-xs font-semibold cursor-pointer touch-manipulation bg-[var(--primary)] text-[var(--primary-foreground)]"
+        : "c-view-btn px-2 py-1 rounded-md text-xs font-medium cursor-pointer touch-manipulation text-[var(--muted-foreground)] hover:text-[var(--foreground)]";
+    });
 
     const kw = cSearchVal.trim().toLowerCase();
+    const subjShort = { 1: "1과목", 2: "2과목", 3: "3과목" };
+
+    if (cViewMode === "cheat") {
+      conceptContainer.innerHTML = "";
+      const sheets = CHEAT_SHEETS
+        .filter(sh => cSubjVal === "all" || String(sh.subj) === cSubjVal)
+        .map(sh => {
+          if (!kw) return sh;
+          const titleHit = sh.title.toLowerCase().includes(kw);
+          const matchedRows = titleHit ? sh.rows : sh.rows.filter(r => r[0].toLowerCase().includes(kw) || r[1].toLowerCase().includes(kw));
+          return matchedRows.length > 0 ? { ...sh, rows: matchedRows } : null;
+        })
+        .filter(Boolean);
+
+      if (sheets.length === 0) {
+        conceptContainer.innerHTML = `<div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-8 text-center text-sm text-[var(--muted-foreground)]">검색어와 일치하는 치트시트 항목이 없습니다.</div>`;
+        return;
+      }
+
+      sheets.forEach(sh => {
+        const card = document.createElement("div");
+        card.className = "bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 sm:p-5 space-y-2.5";
+        card.innerHTML = `
+          <div class="flex items-center gap-2 pb-2 border-b border-[var(--border)]">
+            <span class="px-2 py-0.5 rounded text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)] shrink-0">${subjShort[sh.subj]}</span>
+            <h3 class="text-sm sm:text-base font-bold">${escapeHtml(sh.title)}</h3>
+          </div>
+          <div class="overflow-x-auto rounded-lg border border-[var(--border)]">
+            <table class="w-full text-xs sm:text-sm text-left border-collapse">
+              <thead class="bg-[var(--secondary)] text-[var(--secondary-foreground)]">
+                <tr>
+                  <th class="px-2.5 sm:px-3 py-2 border-b border-[var(--border)] font-semibold w-1/3">핵심 항목</th>
+                  <th class="px-2.5 sm:px-3 py-2 border-b border-[var(--border)] font-semibold">시험장 직전 암기 포인트</th>
+                </tr>
+              </thead>
+              <tbody class="bg-[var(--background)]">
+                ${sh.rows.map(r => `
+                  <tr class="border-b border-[var(--border)] last:border-b-0 align-top">
+                    <td class="px-2.5 sm:px-3 py-2 font-bold text-[var(--primary)] whitespace-normal">${escapeHtml(r[0])}</td>
+                    <td class="px-2.5 sm:px-3 py-2 text-[var(--foreground)] leading-relaxed">${escapeHtml(r[1])}</td>
+                  </tr>`).join("")}
+              </tbody>
+            </table>
+          </div>`;
+        conceptContainer.appendChild(card);
+      });
+      return;
+    }
+
     const filtered = CONCEPT_BANK.filter(c => {
       if (cSubjVal !== "all" && String(c.subj) !== cSubjVal) return false;
       if (cUnfinishedOnly && conceptDone[c.id]) return false;
@@ -2193,8 +2343,6 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
       conceptContainer.innerHTML = `<div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-8 text-center text-sm text-[var(--muted-foreground)]">${cUnfinishedOnly ? "모든 개념을 완료했습니다! 미완료 필터를 끄면 다시 복습할 수 있습니다." : "조건에 맞는 개념이 없습니다. 필터나 검색어를 조정해 보세요."}</div>`;
       return;
     }
-
-    const subjShort = { 1: "1과목", 2: "2과목", 3: "3과목" };
 
     if (cViewMode === "card") {
       if (cCardIdx < 0) cCardIdx = 0;
@@ -2322,10 +2470,12 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
     btn.addEventListener("click", () => { cSubjVal = btn.dataset.csubj; cCardIdx = 0; renderConcepts(); });
   });
   cUnfinishedToggle.addEventListener("click", () => { cUnfinishedOnly = !cUnfinishedOnly; cCardIdx = 0; renderConcepts(); });
-  cViewModeBtn.addEventListener("click", () => {
-    cViewMode = cViewMode === "card" ? "list" : "card";
-    saveJson(LS_CONCEPT_VIEW_KEY, cViewMode);
-    renderConcepts();
+  cViewBtns.forEach(btn => {
+    btn.addEventListener("click", () => {
+      cViewMode = btn.dataset.cview;
+      saveJson(LS_CONCEPT_VIEW_KEY, cViewMode);
+      renderConcepts();
+    });
   });
   cSearchInput.addEventListener("input", () => { cSearchVal = cSearchInput.value; cCardIdx = 0; renderConcepts(); });
   cResetBtn.addEventListener("click", () => {
