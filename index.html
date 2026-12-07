@@ -213,7 +213,7 @@
               </button>
             </div>
 
-            <div id="pCardBody" class="flex-1 min-h-0 overflow-y-auto overscroll-contain py-3.5 pr-1 space-y-3.5">
+            <div id="pCardBody" class="flex-1 min-h-0 overflow-y-auto overscroll-auto py-3.5 pr-1 space-y-3.5">
               <div class="space-y-4">
                 <h2 id="pTitle" class="text-base sm:text-lg font-semibold leading-relaxed"></h2>
                 <div id="pExhibit" class="hidden"></div>
@@ -327,7 +327,7 @@
               </button>
             </div>
 
-            <div id="eCardBody" class="flex-1 min-h-0 overflow-y-auto overscroll-contain py-3.5 pr-1 space-y-3.5">
+            <div id="eCardBody" class="flex-1 min-h-0 overflow-y-auto overscroll-auto py-3.5 pr-1 space-y-3.5">
               <div class="space-y-4">
                 <h2 id="qTitle" class="text-base sm:text-lg font-semibold leading-relaxed"></h2>
                 <div id="qExhibit" class="hidden"></div>
@@ -1587,6 +1587,16 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
     cFocusBarEl.classList.toggle("flex", isSum);
 
     const eCardEl = document.getElementById("eCard");
+    const pCardBodyEl = document.getElementById("pCardBody");
+    const eCardBodyEl = document.getElementById("eCardBody");
+    if (pCardBodyEl) {
+      pCardBodyEl.classList.toggle("overscroll-contain", isPrac);
+      pCardBodyEl.classList.toggle("overscroll-auto", !isPrac);
+    }
+    if (eCardBodyEl) {
+      eCardBodyEl.classList.toggle("overscroll-contain", isExam);
+      eCardBodyEl.classList.toggle("overscroll-auto", !isExam);
+    }
     if (active) {
       mainContainer.className = "max-w-7xl mx-auto px-2.5 sm:px-6 py-2 sm:py-3";
       pCard.className = "bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-5 flex flex-col h-[calc(100dvh-84px)] min-h-0 sm:h-[calc(100dvh-96px)]";
@@ -2531,7 +2541,7 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
             </button>
           </div>
         </div>
-        <div class="flex-1 min-h-0 overflow-y-auto overscroll-contain py-3.5 pr-1 space-y-3.5">
+        <div id="cCardBody" class="flex-1 min-h-0 overflow-y-auto ${isSumFocus ? "overscroll-contain" : "overscroll-auto"} py-3.5 pr-1 space-y-3.5">
           <div>
             <div class="text-[11px] font-semibold text-[var(--muted-foreground)] mb-1">${escapeHtml(c.cat)}</div>
             <h3 class="text-base sm:text-xl font-bold leading-snug">${escapeHtml(c.title)}</h3>
