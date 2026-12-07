@@ -50,7 +50,7 @@
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen">
   <!-- Top Header -->
-  <header class="sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--card)]">
+  <header id="topHeader" class="sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--card)]">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2 min-w-0">
         <span class="px-2 py-0.5 rounded text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)] shrink-0">컴활 1급</span>
@@ -88,11 +88,11 @@
     </div>
   </header>
 
-  <main class="max-w-7xl mx-auto px-3 sm:px-6 pt-4 pb-24 sm:py-6">
+  <main id="mainContainer" class="max-w-7xl mx-auto px-3 sm:px-6 pt-4 pb-24 sm:py-6">
     <!-- ==================== VIEW 0: PRACTICE MODE ==================== -->
     <section id="viewPractice" class="space-y-4">
       <!-- Filter Bar -->
-      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-4 space-y-2.5 sm:space-y-3">
+      <div id="pFilterCard" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-4 space-y-2.5 sm:space-y-3">
         <!-- Mobile compact filter header -->
         <div class="flex sm:hidden items-center justify-between gap-2">
           <span id="pMobileFilterSummary" class="text-xs font-medium text-[var(--foreground)] truncate">전체 21세트 · 전 과목 · 전체</span>
@@ -165,7 +165,8 @@
             <span id="pProgressText">1 / 300</span>
             <span id="pStatsText">정답 0 · 오답 0</span>
           </div>
-          <div class="flex items-center gap-1.5 sm:gap-2">
+          <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+            <button id="pFocusEnterBtn" type="button" class="px-2.5 py-1 rounded border border-[var(--primary)] text-[var(--primary)] font-semibold hover:opacity-85 cursor-pointer touch-manipulation">문제만 보기</button>
             <button id="pShuffleBtn" type="button" class="px-2.5 py-1 rounded border border-[var(--border)] hover:text-[var(--foreground)] cursor-pointer touch-manipulation">랜덤</button>
             <button id="pResetHistoryBtn" type="button" class="px-2.5 py-1 rounded border border-[var(--border)] hover:text-[var(--foreground)] cursor-pointer touch-manipulation">초기화</button>
             <button id="pJumpToggleBtn" type="button" class="lg:hidden px-2.5 py-1 rounded border border-[var(--border)] text-[var(--foreground)] cursor-pointer touch-manipulation">목록</button>
@@ -181,6 +182,16 @@
             <p class="text-base font-semibold">조건에 해당하는 문제가 없습니다.</p>
             <p class="text-sm text-[var(--muted-foreground)]">체크한 문제나 틀린 문제가 없거나, 선택한 필터 조건이 비어 있습니다.</p>
             <button id="pShowAllBtn" type="button" class="px-4 py-2 rounded-lg text-sm font-medium bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">전체 문제 보기</button>
+          </div>
+
+          <!-- Slim Focus Mode Bar -->
+          <div id="pFocusBar" class="hidden items-center justify-between gap-2 px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--card)] text-xs tabular-nums">
+            <span id="pFocusProgress" class="font-bold text-[var(--foreground)] truncate">1 / 1245</span>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button id="pFocusShuffleBtn" type="button" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] cursor-pointer touch-manipulation">랜덤</button>
+              <button id="pFocusJumpBtn" type="button" class="lg:hidden px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] cursor-pointer touch-manipulation">목록</button>
+              <button id="pFocusExitBtn" type="button" class="px-2.5 py-1 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold cursor-pointer touch-manipulation">전체화면 끄기</button>
+            </div>
           </div>
 
           <!-- Active Practice Question Card -->
@@ -1164,9 +1175,12 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
     } else if (tab === "summary") {
       renderConcepts();
     }
+    if (typeof applyFocusMode === "function") applyFocusMode();
   }
 
   // ==================== PRACTICE MODE ====================
+  const LS_FOCUS_KEY = "cbt_focus_v1";
+  let focusMode = !!loadJson(LS_FOCUS_KEY, false);
   let pExamVal = "all";
   let pSubjVal = "all";
   let pStatusVal = "all";
@@ -1175,6 +1189,16 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
 
   const pExamFilter = document.getElementById("pExamFilter");
   const pSubjFilter = document.getElementById("pSubjFilter");
+  const topHeader = document.getElementById("topHeader");
+  const mainContainer = document.getElementById("mainContainer");
+  const mobileBottomNav = document.getElementById("mobileBottomNav");
+  const pFilterCard = document.getElementById("pFilterCard");
+  const pFocusBar = document.getElementById("pFocusBar");
+  const pFocusProgress = document.getElementById("pFocusProgress");
+  const pFocusEnterBtn = document.getElementById("pFocusEnterBtn");
+  const pFocusExitBtn = document.getElementById("pFocusExitBtn");
+  const pFocusShuffleBtn = document.getElementById("pFocusShuffleBtn");
+  const pFocusJumpBtn = document.getElementById("pFocusJumpBtn");
   const pMobileFilterSummary = document.getElementById("pMobileFilterSummary");
   const pMobileFilterToggle = document.getElementById("pMobileFilterToggle");
   const pFilterBody = document.getElementById("pFilterBody");
@@ -1249,6 +1273,7 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
       pEmptyState.classList.remove("hidden");
       pCard.classList.add("hidden");
       pProgressText.textContent = "0 / 0";
+      pFocusProgress.textContent = "0 / 0";
       pJumpGrid.innerHTML = "";
       return;
     }
@@ -1256,6 +1281,7 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
     pEmptyState.classList.add("hidden");
     pCard.classList.remove("hidden");
     pProgressText.textContent = `${pIdx + 1} / ${pPool.length}문항`;
+    pFocusProgress.textContent = `${pIdx + 1} / ${pPool.length}`;
 
     const item = pPool[pIdx];
     const subjNames = { 1: "1과목 · 컴퓨터 일반", 2: "2과목 · 스프레드시트 일반", 3: "3과목 · 데이터베이스 일반" };
@@ -1419,6 +1445,40 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
     saveJson(LS_PRAC_KEY, practiceAns);
     applyPracticeFilters(true);
   });
+  function applyFocusMode() {
+    const active = focusMode && currentTab === "practice";
+    topHeader.classList.toggle("hidden", active);
+    pFilterCard.classList.toggle("hidden", active);
+    mobileBottomNav.classList.toggle("hidden", active);
+    mobileBottomNav.classList.toggle("grid", !active);
+    pFocusBar.classList.toggle("hidden", !active);
+    pFocusBar.classList.toggle("flex", active);
+
+    if (active) {
+      mainContainer.className = "max-w-7xl mx-auto px-2.5 sm:px-6 pt-2 pb-4 sm:py-4";
+      pCard.className = "bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-5 space-y-3";
+      pOptions.className = "space-y-2";
+    } else {
+      mainContainer.className = "max-w-7xl mx-auto px-3 sm:px-6 pt-4 pb-24 sm:py-6";
+      pCard.className = "bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-6 space-y-4";
+      pOptions.className = "space-y-2.5";
+    }
+  }
+
+  pFocusEnterBtn.addEventListener("click", () => {
+    focusMode = true;
+    saveJson(LS_FOCUS_KEY, true);
+    applyFocusMode();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+  pFocusExitBtn.addEventListener("click", () => {
+    focusMode = false;
+    saveJson(LS_FOCUS_KEY, false);
+    applyFocusMode();
+  });
+  pFocusShuffleBtn.addEventListener("click", () => pShuffleBtn.click());
+  pFocusJumpBtn.addEventListener("click", () => pJumpToggleBtn.click());
+
   pJumpToggleBtn.addEventListener("click", () => {
     pJumpPanel.classList.remove("hidden");
     pJumpPanel.classList.add("fixed", "inset-4", "z-50", "overflow-y-auto", "shadow-2xl");
