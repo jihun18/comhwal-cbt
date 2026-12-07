@@ -117,7 +117,7 @@
         <div class="rounded-xl border border-[var(--border)] bg-[var(--card)] p-2.5 sm:p-3.5 flex flex-col justify-between gap-1">
           <div class="text-[11px] font-medium text-[var(--muted-foreground)]">집중 복습</div>
           <div id="homeWrongVal" class="text-sm sm:text-lg font-extrabold tabular-nums text-[var(--error)]">틀린 0</div>
-          <div id="homeBmVal" class="text-[11px] font-semibold text-[var(--warning)] tabular-nums">★ 체크 0</div>
+          <button id="homeBmVal" type="button" class="text-left text-[11px] font-semibold text-[var(--warning)] tabular-nums hover:underline cursor-pointer touch-manipulation">★ 체크 0 ▸</button>
         </div>
       </div>
 
@@ -126,33 +126,33 @@
         <button id="homeGoPractice" type="button" class="text-left h-full rounded-xl border border-[var(--border)] bg-[var(--card)] p-3 sm:p-4 flex flex-col justify-between gap-2 hover:border-[var(--primary)] cursor-pointer transition-colors touch-manipulation">
           <div class="flex items-center justify-between gap-1">
             <span class="text-lg leading-none">📝</span>
-            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] tabular-nums">1,245문항</span>
+            <span id="homePracBadge" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] tabular-nums truncate">1,245문항</span>
           </div>
-          <div>
+          <div class="min-w-0">
             <div class="text-sm font-bold leading-snug">기출·테마 연습</div>
-            <div class="text-[11px] text-[var(--muted-foreground)] mt-0.5">즉시 채점 · 상세 해설</div>
+            <div id="homePracSub" class="text-[11px] text-[var(--muted-foreground)] mt-0.5 truncate">즉시 채점 · 상세 해설</div>
           </div>
         </button>
 
         <button id="homeGoExam" type="button" class="text-left h-full rounded-xl border border-[var(--border)] bg-[var(--card)] p-3 sm:p-4 flex flex-col justify-between gap-2 hover:border-[var(--primary)] cursor-pointer transition-colors touch-manipulation">
           <div class="flex items-center justify-between gap-1">
             <span class="text-lg leading-none">⏱️</span>
-            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">60분 실전</span>
+            <span id="homeExamBadge" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] truncate">60분 실전</span>
           </div>
-          <div>
+          <div class="min-w-0">
             <div class="text-sm font-bold leading-snug">실전 모의고사</div>
-            <div class="text-[11px] text-[var(--muted-foreground)] mt-0.5">2026·2025·2020 · 과락</div>
+            <div id="homeExamSub" class="text-[11px] text-[var(--muted-foreground)] mt-0.5 truncate">2026·2025·2020 · 과락</div>
           </div>
         </button>
 
         <button id="homeGoSummary" type="button" class="text-left h-full rounded-xl border border-[var(--border)] bg-[var(--card)] p-3 sm:p-4 flex flex-col justify-between gap-2 hover:border-[var(--primary)] cursor-pointer transition-colors touch-manipulation">
           <div class="flex items-center justify-between gap-1">
             <span class="text-lg leading-none">📚</span>
-            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">카드·암기표</span>
+            <span id="homeSumBadge" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] truncate">카드·암기표</span>
           </div>
-          <div>
+          <div class="min-w-0">
             <div class="text-sm font-bold leading-snug">개념 &amp; 치트시트</div>
-            <div class="text-[11px] text-[var(--muted-foreground)] mt-0.5">한 장씩 · 핵심 6표</div>
+            <div id="homeSumSub" class="text-[11px] text-[var(--muted-foreground)] mt-0.5 truncate">한 장씩 · 핵심 6표</div>
           </div>
         </button>
 
@@ -648,6 +648,20 @@
       </div>
 
       <div id="planList" class="overflow-y-auto space-y-2.5 pr-1 flex-1 min-h-[160px]"></div>
+    </div>
+  </div>
+
+  <!-- Home Bookmarked Questions Modal -->
+  <div id="homeBookmarkModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/50">
+    <div class="w-full max-w-xl max-h-[85vh] flex flex-col rounded-xl bg-[var(--card)] border border-[var(--border)] p-4 sm:p-5 space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-[var(--border)] pb-3 shrink-0">
+        <div class="flex items-center gap-2 min-w-0">
+          <h3 class="text-base font-bold truncate">★ 체크한 문제 목록</h3>
+          <span id="homeBookmarkModalCount" class="px-2 py-0.5 rounded-full text-xs font-bold tabular-nums" style="background: color-mix(in srgb, var(--warning) 16%, var(--background)); color: var(--warning);">0문항</span>
+        </div>
+        <button id="closeBookmarkModalBtn" type="button" class="px-2.5 py-1 rounded border border-[var(--border)] text-xs cursor-pointer shrink-0">닫기</button>
+      </div>
+      <div id="homeBookmarkList" class="overflow-y-auto max-h-[68vh] divide-y divide-[var(--border)] pr-1"></div>
     </div>
   </div>
 
@@ -1326,6 +1340,10 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
     } else if (tab === "result") {
       renderResultView();
     } else if (tab === "summary") {
+      if (!conceptInitialJumped && typeof jumpToFirstUnfinishedConcept === "function") {
+        jumpToFirstUnfinishedConcept();
+        conceptInitialJumped = true;
+      }
       renderConcepts();
     }
     if (typeof applyFocusMode === "function") applyFocusMode();
@@ -1333,6 +1351,7 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
 
   // ==================== PRACTICE MODE ====================
   const LS_FOCUS_KEY = "cbt_focus_v1";
+  const LS_PRAC_STATE_KEY = "cbt_practice_state_v1";
   let focusMode = !!loadJson(LS_FOCUS_KEY, false);
   let pExamVal = "all";
   let pSubjVal = "all";
@@ -1517,7 +1536,43 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
       if (pBody) pBody.scrollTop = 0;
       window._lastPracKey = item.key;
     }
+    savePracticeState();
     renderPracticeJumpGrid();
+  }
+
+  function savePracticeState() {
+    if (pPool.length === 0 || !pPool[pIdx]) return;
+    saveJson(LS_PRAC_STATE_KEY, {
+      exam: pExamVal,
+      subj: pSubjVal,
+      status: pStatusVal,
+      key: pPool[pIdx].key,
+      idx: pIdx
+    });
+  }
+
+  function restorePracticeState() {
+    const saved = loadJson(LS_PRAC_STATE_KEY, null);
+    if (!saved || typeof saved !== "object") {
+      applyPracticeFilters(true);
+      return;
+    }
+    const validExams = new Set(["all", "real", "topic", "pred", ...Object.keys(EXAM_META)]);
+    const validSubjs = new Set(["all", "1", "2", "3"]);
+    const validStatuses = new Set(["all", "bookmarked", "wrong", "unsolved"]);
+    pExamVal = validExams.has(saved.exam) ? saved.exam : "all";
+    pExamFilter.value = pExamVal;
+    pSubjVal = validSubjs.has(String(saved.subj)) ? String(saved.subj) : "all";
+    pSubjFilter.value = pSubjVal;
+    pStatusVal = validStatuses.has(saved.status) ? saved.status : "all";
+    applyPracticeFilters(false);
+    if (pPool.length > 0) {
+      const found = saved.key ? pPool.findIndex(q => q.key === saved.key) : -1;
+      if (found >= 0) pIdx = found;
+      else if (typeof saved.idx === "number" && saved.idx >= 0 && saved.idx < pPool.length) pIdx = saved.idx;
+      else pIdx = 0;
+      renderPractice();
+    }
   }
 
   function renderPracticeJumpGrid() {
@@ -1735,6 +1790,7 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
   });
 
   // ==================== MOCK EXAM MODE ====================
+  const LS_EXAM_STATE_KEY = "cbt_exam_state_v1";
   let currentExamSession = document.getElementById("examSessionSelect").value || "2026-s01";
   let currentIndex = 0;
   let examAnswers = new Array(60).fill(null);
@@ -1797,6 +1853,34 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
     return `${currentExamSession}-${idx + 1}`;
   }
 
+  function saveExamState() {
+    if (!isGraded && !retryWrongMode && (examAnswers.some(a => a !== null) || currentIndex > 0 || remainingSec < 3600)) {
+      saveJson(LS_EXAM_STATE_KEY, {
+        session: currentExamSession,
+        index: currentIndex,
+        answers: examAnswers,
+        remainingSec
+      });
+    } else {
+      try { localStorage.removeItem(LS_EXAM_STATE_KEY); } catch (_) {}
+    }
+  }
+
+  function restoreExamState() {
+    const saved = loadJson(LS_EXAM_STATE_KEY, null);
+    if (!saved || typeof saved !== "object") return;
+    if (!saved.session || !EXAM_META[saved.session]) return;
+    if (!Array.isArray(saved.answers) || saved.answers.length !== 60) return;
+    currentExamSession = saved.session;
+    examSessionSelect.value = currentExamSession;
+    examAnswers = saved.answers.map(a => (typeof a === "number" && a >= 0 && a <= 3 ? a : null));
+    currentIndex = (typeof saved.index === "number" && saved.index >= 0 && saved.index < 60) ? saved.index : 0;
+    remainingSec = (typeof saved.remainingSec === "number" && saved.remainingSec > 0 && saved.remainingSec <= 3600) ? saved.remainingSec : 3600;
+    isGraded = false;
+    retryWrongMode = false;
+    activeIndices = Array.from({ length: 60 }, (_, i) => i);
+  }
+
   function startTimer() {
     if (timerInterval) clearInterval(timerInterval);
     timerInterval = setInterval(() => {
@@ -1804,6 +1888,7 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
       if (remainingSec > 0) {
         remainingSec--;
         renderTimer();
+        if (remainingSec % 5 === 0) saveExamState();
       } else {
         clearInterval(timerInterval);
         submitExam(true);
@@ -1841,6 +1926,7 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
     startTimer();
     renderExamQuestion();
     renderOMR();
+    saveExamState();
   }
 
   function renderExamQuestion() {
@@ -1935,6 +2021,7 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
       if (eBody) eBody.scrollTop = 0;
       window._lastExamKey = key;
     }
+    saveExamState();
     const done = examAnswers.filter(a => a !== null).length;
     answeredCount.textContent = retryWrongMode
       ? `오답 재도전 ${currentIndex + 1} / ${activeIndices.length}`
@@ -2036,6 +2123,7 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
     omrSubmitBtn.textContent = "결과 화면 보기";
     renderExamQuestion();
     renderOMR();
+    saveExamState();
     switchTab("result");
   }
 
@@ -2433,6 +2521,26 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
   let cSubjVal = "all";
   let cUnfinishedOnly = false;
   let cSearchVal = "";
+  let conceptInitialJumped = false;
+
+  function getFilteredConcepts() {
+    const kw = cSearchVal.trim().toLowerCase();
+    return CONCEPT_BANK.filter(c => {
+      if (cSubjVal !== "all" && String(c.subj) !== cSubjVal) return false;
+      if (cUnfinishedOnly && conceptDone[c.id]) return false;
+      if (kw) {
+        const hay = `${c.cat} ${c.title} ${c.body} ${c.tip}`.toLowerCase();
+        if (!hay.includes(kw)) return false;
+      }
+      return true;
+    });
+  }
+
+  function jumpToFirstUnfinishedConcept() {
+    const filtered = getFilteredConcepts();
+    const idx = filtered.findIndex(c => !conceptDone[c.id]);
+    cCardIdx = idx >= 0 ? idx : 0;
+  }
 
   const cTotalPercentBadge = document.getElementById("cTotalPercentBadge");
   const cSubjectProgressGrid = document.getElementById("cSubjectProgressGrid");
@@ -2576,15 +2684,7 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
       return;
     }
 
-    const filtered = CONCEPT_BANK.filter(c => {
-      if (cSubjVal !== "all" && String(c.subj) !== cSubjVal) return false;
-      if (cUnfinishedOnly && conceptDone[c.id]) return false;
-      if (kw) {
-        const hay = `${c.cat} ${c.title} ${c.body} ${c.tip}`.toLowerCase();
-        if (!hay.includes(kw)) return false;
-      }
-      return true;
-    });
+    const filtered = getFilteredConcepts();
 
     conceptContainer.innerHTML = "";
     if (filtered.length === 0) {
@@ -2752,7 +2852,7 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
     applyFocusMode();
   });
   cSubjBtns.forEach(btn => {
-    btn.addEventListener("click", () => { cSubjVal = btn.dataset.csubj; cCardIdx = 0; renderConcepts(); });
+    btn.addEventListener("click", () => { cSubjVal = btn.dataset.csubj; jumpToFirstUnfinishedConcept(); renderConcepts(); });
   });
   cUnfinishedToggle.addEventListener("click", () => { cUnfinishedOnly = !cUnfinishedOnly; cCardIdx = 0; renderConcepts(); });
   cViewBtns.forEach(btn => {
@@ -3228,6 +3328,59 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
   const homeWrongVal = document.getElementById("homeWrongVal");
   const homeBmVal = document.getElementById("homeBmVal");
   const homeWeakBadge = document.getElementById("homeWeakBadge");
+  const homePracBadge = document.getElementById("homePracBadge");
+  const homePracSub = document.getElementById("homePracSub");
+  const homeExamBadge = document.getElementById("homeExamBadge");
+  const homeExamSub = document.getElementById("homeExamSub");
+  const homeSumBadge = document.getElementById("homeSumBadge");
+  const homeSumSub = document.getElementById("homeSumSub");
+  const homeBookmarkModal = document.getElementById("homeBookmarkModal");
+  const homeBookmarkModalCount = document.getElementById("homeBookmarkModalCount");
+  const homeBookmarkList = document.getElementById("homeBookmarkList");
+  const closeBookmarkModalBtn = document.getElementById("closeBookmarkModalBtn");
+
+  function openBookmarkModal() {
+    const list = ALL_QUESTIONS.filter(q => !!bookmarks[q.key]);
+    homeBookmarkModalCount.textContent = `${list.length}문항`;
+    homeBookmarkList.innerHTML = "";
+    if (list.length === 0) {
+      homeBookmarkList.innerHTML = `<div class="py-10 px-4 text-center text-xs sm:text-sm text-[var(--muted-foreground)]">아직 체크한 문제가 없습니다. 연습이나 모의고사에서 ☆ 체크해두기를 눌러보세요.</div>`;
+    } else {
+      const subjNames = { 1: "1과목", 2: "2과목", 3: "3과목" };
+      list.forEach(q => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "w-full text-left py-3 px-2 sm:px-3 hover:bg-[var(--background)] transition-colors flex items-start justify-between gap-2.5 cursor-pointer touch-manipulation";
+        const meta = EXAM_META[q.session];
+        const sessionLabel = meta ? meta.short : q.sessionShort;
+        btn.innerHTML = `
+          <div class="min-w-0 space-y-1 flex-1">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-[var(--primary)] text-[var(--primary-foreground)]">${escapeHtml(sessionLabel)}</span>
+              <span class="text-[11px] font-bold text-[var(--foreground)]">${q.n}번</span>
+              <span class="text-[11px] text-[var(--muted-foreground)]">· ${subjNames[q.subj] || `${q.subj}과목`}</span>
+            </div>
+            <div class="text-xs sm:text-sm text-[var(--foreground)] line-clamp-2 leading-snug">${escapeHtml(q.q)}</div>
+          </div>
+          <span class="text-xs font-semibold text-[var(--primary)] shrink-0 mt-1">풀기 →</span>`;
+        btn.addEventListener("click", () => {
+          homeBookmarkModal.classList.add("hidden");
+          pExamVal = "all";
+          pExamFilter.value = "all";
+          pSubjVal = "all";
+          pSubjFilter.value = "all";
+          pStatusVal = "bookmarked";
+          applyPracticeFilters(false);
+          const found = pPool.findIndex(item => item.key === q.key);
+          pIdx = found >= 0 ? found : 0;
+          renderPractice();
+          switchTab("practice");
+        });
+        homeBookmarkList.appendChild(btn);
+      });
+    }
+    homeBookmarkModal.classList.remove("hidden");
+  }
 
   function renderHome() {
     let solved = 0, okCnt = 0, wrongCnt = 0;
@@ -3250,7 +3403,48 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
     homeConceptVal.innerHTML = `${cDone}<span class="text-[11px] font-normal text-[var(--muted-foreground)]"> / ${cTotal}장</span>`;
     homeConceptBar.style.width = `${cPct}%`;
     homeWrongVal.textContent = `틀린 ${wrongCnt}`;
-    homeBmVal.textContent = `★ 체크 ${bmCnt}`;
+    homeBmVal.textContent = `★ 체크 ${bmCnt} ▸`;
+
+    const savedPrac = loadJson(LS_PRAC_STATE_KEY, null);
+    const savedPracQ = (savedPrac && savedPrac.key) ? ALL_QUESTIONS.find(q => q.key === savedPrac.key) : null;
+    if (savedPracQ && EXAM_META[savedPracQ.session]) {
+      homePracBadge.textContent = "이어하기";
+      homePracBadge.style.background = "color-mix(in srgb, var(--primary) 14%, var(--background))";
+      homePracBadge.style.color = "var(--primary)";
+      homePracSub.textContent = `${EXAM_META[savedPracQ.session].short} ${savedPracQ.n}번 이어서`;
+    } else {
+      homePracBadge.textContent = `${ALL_QUESTIONS.length.toLocaleString()}문항`;
+      homePracBadge.style.background = "";
+      homePracBadge.style.color = "";
+      homePracSub.textContent = "즉시 채점 · 상세 해설";
+    }
+
+    const examInProgress = !isGraded && !retryWrongMode && (examAnswers.some(a => a !== null) || currentIndex > 0);
+    if (examInProgress && EXAM_META[currentExamSession]) {
+      const answeredLen = examAnswers.filter(a => a !== null).length;
+      homeExamBadge.textContent = `진행 중 · ${currentIndex + 1}번`;
+      homeExamBadge.style.background = "color-mix(in srgb, var(--warning) 16%, var(--background))";
+      homeExamBadge.style.color = "var(--warning)";
+      homeExamSub.textContent = `${EXAM_META[currentExamSession].short} · ${answeredLen}/60 풀이`;
+    } else {
+      homeExamBadge.textContent = "60분 실전";
+      homeExamBadge.style.background = "";
+      homeExamBadge.style.color = "";
+      homeExamSub.textContent = "2026·2025·2020 · 과락";
+    }
+
+    const firstUnf = CONCEPT_BANK.find(c => !conceptDone[c.id]);
+    if (firstUnf) {
+      homeSumBadge.textContent = "미완료 이어서";
+      homeSumBadge.style.background = "color-mix(in srgb, var(--primary) 14%, var(--background))";
+      homeSumBadge.style.color = "var(--primary)";
+      homeSumSub.textContent = `다음: ${firstUnf.title}`;
+    } else {
+      homeSumBadge.textContent = "마스터 완료";
+      homeSumBadge.style.background = "color-mix(in srgb, var(--success) 16%, var(--background))";
+      homeSumBadge.style.color = "var(--success)";
+      homeSumSub.textContent = `전체 ${cTotal}장 완료`;
+    }
     homeWeakBadge.textContent = `${wrongCnt > 0 ? wrongCnt : bmCnt}문항`;
 
     const cur = buildCurriculum(planState.date);
@@ -3352,9 +3546,17 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
     }
   }
 
+  homeBmVal.addEventListener("click", openBookmarkModal);
+  closeBookmarkModalBtn.addEventListener("click", () => homeBookmarkModal.classList.add("hidden"));
+  homeBookmarkModal.addEventListener("click", e => { if (e.target === homeBookmarkModal) homeBookmarkModal.classList.add("hidden"); });
+
   document.getElementById("homeGoPractice").addEventListener("click", () => switchTab("practice"));
   document.getElementById("homeGoExam").addEventListener("click", () => switchTab("exam"));
-  document.getElementById("homeGoSummary").addEventListener("click", () => switchTab("summary"));
+  document.getElementById("homeGoSummary").addEventListener("click", () => {
+    jumpToFirstUnfinishedConcept();
+    conceptInitialJumped = true;
+    switchTab("summary");
+  });
   document.getElementById("homeGoWeak").addEventListener("click", () => {
     const hasWrong = ALL_QUESTIONS.some(q => {
       const c = practiceAns[q.key];
@@ -3399,14 +3601,19 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
     if (currentTab === "home") renderHome();
   });
 
+  window.addEventListener("beforeunload", saveExamState);
+
   // Init
   updateGlobalBookmarkCount();
   updatePlanButtonBadge();
+  restorePracticeState();
+  restoreExamState();
   renderTimer();
   startTimer();
   switchTab("home");
 })();
 </script>
+
 <script>
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("./sw.js").catch(() => {});
