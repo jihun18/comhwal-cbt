@@ -1568,6 +1568,8 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
     document.body.classList.toggle("overflow-hidden", lockViewport);
 
     topHeader.classList.toggle("hidden", active);
+    viewPractice.classList.toggle("space-y-4", !isPrac);
+    viewExam.classList.toggle("space-y-4", !isExam);
     pFilterCard.classList.toggle("hidden", isPrac);
     document.getElementById("eFilterCard").classList.toggle("hidden", isExam);
     document.getElementById("cOverviewCard").classList.toggle("hidden", isSum);
@@ -1587,9 +1589,9 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
     const eCardEl = document.getElementById("eCard");
     if (active) {
       mainContainer.className = "max-w-7xl mx-auto px-2.5 sm:px-6 py-2 sm:py-3";
-      pCard.className = "bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-5 flex flex-col h-[calc(100dvh-70px)] min-h-0 sm:h-[calc(100dvh-84px)]";
+      pCard.className = "bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-5 flex flex-col h-[calc(100dvh-84px)] min-h-0 sm:h-[calc(100dvh-96px)]";
       pOptions.className = "space-y-2";
-      eCardEl.className = "bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-5 flex flex-col h-[calc(100dvh-70px)] min-h-0 sm:h-[calc(100dvh-84px)]";
+      eCardEl.className = "bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-5 flex flex-col h-[calc(100dvh-84px)] min-h-0 sm:h-[calc(100dvh-96px)]";
       qOptions.className = "space-y-2";
     } else {
       mainContainer.className = "max-w-7xl mx-auto px-3 sm:px-6 pt-4 pb-24 sm:py-6";
@@ -2508,7 +2510,7 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
 
       const isSumFocus = focusMode && currentTab === "summary";
       const cardHeightCls = isSumFocus
-        ? "h-[calc(100dvh-70px)] min-h-0 sm:h-[calc(100dvh-84px)]"
+        ? "h-[calc(100dvh-84px)] min-h-0 sm:h-[calc(100dvh-96px)]"
         : "h-[calc(100dvh-250px)] min-h-[340px] sm:h-[520px]";
 
       const cardWrap = document.createElement("div");
