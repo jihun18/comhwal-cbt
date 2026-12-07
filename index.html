@@ -213,7 +213,7 @@
               </button>
             </div>
 
-            <div id="pCardBody" class="flex-1 min-h-0 overflow-y-auto py-3.5 pr-1 space-y-3.5">
+            <div id="pCardBody" class="flex-1 min-h-0 overflow-y-auto overscroll-contain py-3.5 pr-1 space-y-3.5">
               <div class="space-y-4">
                 <h2 id="pTitle" class="text-base sm:text-lg font-semibold leading-relaxed"></h2>
                 <div id="pExhibit" class="hidden"></div>
@@ -327,7 +327,7 @@
               </button>
             </div>
 
-            <div id="eCardBody" class="flex-1 min-h-0 overflow-y-auto py-3.5 pr-1 space-y-3.5">
+            <div id="eCardBody" class="flex-1 min-h-0 overflow-y-auto overscroll-contain py-3.5 pr-1 space-y-3.5">
               <div class="space-y-4">
                 <h2 id="qTitle" class="text-base sm:text-lg font-semibold leading-relaxed"></h2>
                 <div id="qExhibit" class="hidden"></div>
@@ -1561,6 +1561,11 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
     const isPrac = active && currentTab === "practice";
     const isExam = active && currentTab === "exam";
     const isSum = active && currentTab === "summary";
+    const lockViewport = isPrac || isExam || (isSum && cViewMode === "card");
+
+    document.documentElement.classList.toggle("overflow-hidden", lockViewport);
+    document.body.classList.toggle("h-[100dvh]", lockViewport);
+    document.body.classList.toggle("overflow-hidden", lockViewport);
 
     topHeader.classList.toggle("hidden", active);
     pFilterCard.classList.toggle("hidden", isPrac);
@@ -1581,10 +1586,10 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
 
     const eCardEl = document.getElementById("eCard");
     if (active) {
-      mainContainer.className = "max-w-7xl mx-auto px-2.5 sm:px-6 pt-2 pb-4 sm:py-4";
-      pCard.className = "bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-5 flex flex-col h-[calc(100dvh-76px)] min-h-[400px] sm:h-[680px]";
+      mainContainer.className = "max-w-7xl mx-auto px-2.5 sm:px-6 py-2 sm:py-3";
+      pCard.className = "bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-5 flex flex-col h-[calc(100dvh-70px)] min-h-0 sm:h-[calc(100dvh-84px)]";
       pOptions.className = "space-y-2";
-      eCardEl.className = "bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-5 flex flex-col h-[calc(100dvh-76px)] min-h-[400px] sm:h-[680px]";
+      eCardEl.className = "bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-5 flex flex-col h-[calc(100dvh-70px)] min-h-0 sm:h-[calc(100dvh-84px)]";
       qOptions.className = "space-y-2";
     } else {
       mainContainer.className = "max-w-7xl mx-auto px-3 sm:px-6 pt-4 pb-24 sm:py-6";
@@ -2503,7 +2508,7 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
 
       const isSumFocus = focusMode && currentTab === "summary";
       const cardHeightCls = isSumFocus
-        ? "h-[calc(100dvh-76px)] min-h-[380px] sm:h-[560px]"
+        ? "h-[calc(100dvh-70px)] min-h-0 sm:h-[calc(100dvh-84px)]"
         : "h-[calc(100dvh-250px)] min-h-[340px] sm:h-[520px]";
 
       const cardWrap = document.createElement("div");
@@ -2524,7 +2529,7 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
             </button>
           </div>
         </div>
-        <div class="flex-1 min-h-0 overflow-y-auto py-3.5 pr-1 space-y-3.5">
+        <div class="flex-1 min-h-0 overflow-y-auto overscroll-contain py-3.5 pr-1 space-y-3.5">
           <div>
             <div class="text-[11px] font-semibold text-[var(--muted-foreground)] mb-1">${escapeHtml(c.cat)}</div>
             <h3 class="text-base sm:text-xl font-bold leading-snug">${escapeHtml(c.title)}</h3>
@@ -2657,7 +2662,7 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
     btn.addEventListener("click", () => {
       cViewMode = btn.dataset.cview;
       saveJson(LS_CONCEPT_VIEW_KEY, cViewMode);
-      renderConcepts();
+      applyFocusMode();
     });
   });
   cSearchInput.addEventListener("input", () => { cSearchVal = cSearchInput.value; cCardIdx = 0; renderConcepts(); });
