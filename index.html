@@ -200,8 +200,8 @@
           </div>
 
           <!-- Active Practice Question Card -->
-          <div id="pCard" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-6 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--border)]">
+          <div id="pCard" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-6 flex flex-col h-[calc(100dvh-245px)] min-h-[360px] sm:h-[620px]">
+            <div class="shrink-0 flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--border)]">
               <div class="flex flex-wrap items-center gap-2">
                 <span id="pExamBadge" class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)]"></span>
                 <span id="pNumBadge" class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-[var(--secondary)] text-[var(--secondary-foreground)]"></span>
@@ -213,17 +213,19 @@
               </button>
             </div>
 
-            <div class="space-y-4">
-              <h2 id="pTitle" class="text-base sm:text-lg font-semibold leading-relaxed"></h2>
-              <div id="pExhibit" class="hidden"></div>
-              <div id="pOptions" class="space-y-2.5"></div>
+            <div id="pCardBody" class="flex-1 min-h-0 overflow-y-auto py-3.5 pr-1 space-y-3.5">
+              <div class="space-y-4">
+                <h2 id="pTitle" class="text-base sm:text-lg font-semibold leading-relaxed"></h2>
+                <div id="pExhibit" class="hidden"></div>
+                <div id="pOptions" class="space-y-2.5"></div>
+              </div>
+
+              <!-- Immediate Explanation Box -->
+              <div id="pExplainBox" class="hidden rounded-xl border p-4 space-y-2 text-sm"></div>
             </div>
 
-            <!-- Immediate Explanation Box -->
-            <div id="pExplainBox" class="hidden rounded-xl border p-4 space-y-2 text-sm"></div>
-
             <!-- Prev / Re-try / Next Footer -->
-            <div class="pt-4 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
+            <div class="shrink-0 pt-3 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
               <button id="pPrevBtn" type="button" class="px-4 py-2 rounded-lg text-sm font-medium border border-[var(--border)] bg-[var(--background)] hover:opacity-85 cursor-pointer disabled:opacity-40">
                 ← 이전 문제
               </button>
@@ -313,8 +315,8 @@
             </div>
           </div>
 
-          <div id="eCard" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-6 space-y-4">
-            <div class="flex items-center justify-between gap-2 pb-3 border-b border-[var(--border)]">
+          <div id="eCard" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-6 flex flex-col h-[calc(100dvh-255px)] min-h-[360px] sm:h-[620px]">
+            <div class="shrink-0 flex items-center justify-between gap-2 pb-3 border-b border-[var(--border)]">
               <div class="flex items-center gap-2">
                 <span id="qNumberBadge" class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-[var(--secondary)] text-[var(--secondary-foreground)]">1번</span>
                 <span id="qSubjectLabel" class="text-xs text-[var(--muted-foreground)]">1과목 : 컴퓨터 일반</span>
@@ -325,15 +327,17 @@
               </button>
             </div>
 
-            <div class="space-y-4">
-              <h2 id="qTitle" class="text-base sm:text-lg font-semibold leading-relaxed"></h2>
-              <div id="qExhibit" class="hidden"></div>
-              <div id="qOptions" class="space-y-2.5"></div>
+            <div id="eCardBody" class="flex-1 min-h-0 overflow-y-auto py-3.5 pr-1 space-y-3.5">
+              <div class="space-y-4">
+                <h2 id="qTitle" class="text-base sm:text-lg font-semibold leading-relaxed"></h2>
+                <div id="qExhibit" class="hidden"></div>
+                <div id="qOptions" class="space-y-2.5"></div>
+              </div>
+
+              <div id="gradedExplainBox" class="hidden rounded-lg border p-3.5 text-sm space-y-1.5"></div>
             </div>
 
-            <div id="gradedExplainBox" class="hidden rounded-lg border p-3.5 text-sm space-y-1.5"></div>
-
-            <div class="pt-4 border-t border-[var(--border)] flex items-center justify-between gap-2">
+            <div class="shrink-0 pt-3 border-t border-[var(--border)] flex items-center justify-between gap-2">
               <button id="prevBtn" type="button" class="px-4 py-2 rounded-lg text-sm font-medium border border-[var(--border)] bg-[var(--background)] hover:opacity-85 cursor-pointer disabled:opacity-40">
                 ← 이전 문제
               </button>
@@ -1424,6 +1428,11 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
 
     pPrevBtn.disabled = pIdx === 0;
     pNextBtn.disabled = pIdx === pPool.length - 1;
+    if (window._lastPracKey !== item.key) {
+      const pBody = document.getElementById("pCardBody");
+      if (pBody) pBody.scrollTop = 0;
+      window._lastPracKey = item.key;
+    }
     renderPracticeJumpGrid();
   }
 
@@ -1573,15 +1582,15 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
     const eCardEl = document.getElementById("eCard");
     if (active) {
       mainContainer.className = "max-w-7xl mx-auto px-2.5 sm:px-6 pt-2 pb-4 sm:py-4";
-      pCard.className = "bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-5 space-y-3";
+      pCard.className = "bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-5 flex flex-col h-[calc(100dvh-76px)] min-h-[400px] sm:h-[680px]";
       pOptions.className = "space-y-2";
-      eCardEl.className = "bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-5 space-y-3";
+      eCardEl.className = "bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-5 flex flex-col h-[calc(100dvh-76px)] min-h-[400px] sm:h-[680px]";
       qOptions.className = "space-y-2";
     } else {
       mainContainer.className = "max-w-7xl mx-auto px-3 sm:px-6 pt-4 pb-24 sm:py-6";
-      pCard.className = "bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-6 space-y-4";
+      pCard.className = "bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-6 flex flex-col h-[calc(100dvh-245px)] min-h-[360px] sm:h-[620px]";
       pOptions.className = "space-y-2.5";
-      eCardEl.className = "bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-6 space-y-4";
+      eCardEl.className = "bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-6 flex flex-col h-[calc(100dvh-255px)] min-h-[360px] sm:h-[620px]";
       qOptions.className = "space-y-2.5";
     }
     if (currentTab === "summary") renderConcepts();
@@ -1820,6 +1829,11 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
 
     prevBtn.disabled = currentIndex === 0;
     nextBtn.disabled = currentIndex === activeIndices.length - 1;
+    if (window._lastExamKey !== key) {
+      const eBody = document.getElementById("eCardBody");
+      if (eBody) eBody.scrollTop = 0;
+      window._lastExamKey = key;
+    }
     const done = examAnswers.filter(a => a !== null).length;
     answeredCount.textContent = retryWrongMode
       ? `오답 재도전 ${currentIndex + 1} / ${activeIndices.length}`
