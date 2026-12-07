@@ -1584,6 +1584,7 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
       eCardEl.className = "bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-6 space-y-4";
       qOptions.className = "space-y-2.5";
     }
+    if (currentTab === "summary") renderConcepts();
   }
 
   pFocusEnterBtn.addEventListener("click", () => {
@@ -2486,11 +2487,16 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
         `<option value="${idx}" ${idx === cCardIdx ? "selected" : ""}>${idx + 1}. [${subjShort[item.subj]}] ${escapeHtml(item.title)}</option>`
       ).join("");
 
+      const isSumFocus = focusMode && currentTab === "summary";
+      const cardHeightCls = isSumFocus
+        ? "h-[calc(100dvh-76px)] min-h-[380px] sm:h-[560px]"
+        : "h-[calc(100dvh-250px)] min-h-[340px] sm:h-[520px]";
+
       const cardWrap = document.createElement("div");
-      cardWrap.className = "bg-[var(--card)] border rounded-xl p-4 sm:p-6 space-y-4 transition-all";
+      cardWrap.className = `bg-[var(--card)] border rounded-xl p-4 sm:p-6 flex flex-col ${cardHeightCls} transition-all`;
       cardWrap.style.borderColor = isDone ? "var(--success)" : "var(--border)";
       cardWrap.innerHTML = `
-        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--border)]">
+        <div class="shrink-0 flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--border)]">
           <div class="flex flex-wrap items-center gap-1.5 min-w-0 flex-1">
             <span class="px-2 py-0.5 rounded text-xs font-bold bg-[var(--secondary)] text-[var(--secondary-foreground)] shrink-0">${subjShort[c.subj]}</span>
             <select data-cjump aria-label="개념 바로가기" class="max-w-full min-w-0 flex-1 sm:flex-initial px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] text-xs font-semibold text-[var(--foreground)] cursor-pointer truncate">
@@ -2504,7 +2510,7 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
             </button>
           </div>
         </div>
-        <div class="space-y-3.5">
+        <div class="flex-1 min-h-0 overflow-y-auto py-3.5 pr-1 space-y-3.5">
           <div>
             <div class="text-[11px] font-semibold text-[var(--muted-foreground)] mb-1">${escapeHtml(c.cat)}</div>
             <h3 class="text-base sm:text-xl font-bold leading-snug">${escapeHtml(c.title)}</h3>
@@ -2515,7 +2521,7 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
             <div class="text-[var(--foreground)]">${escapeHtml(c.tip)}</div>
           </div>
         </div>
-        <div class="pt-3 border-t border-[var(--border)] flex items-center justify-between gap-2">
+        <div class="shrink-0 pt-3 border-t border-[var(--border)] flex items-center justify-between gap-2">
           <button data-cprev type="button" class="px-3.5 py-2.5 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--background)] cursor-pointer touch-manipulation disabled:opacity-40" ${cCardIdx === 0 ? "disabled" : ""}>← 이전</button>
           <button data-cdone-next type="button" class="px-3.5 py-2.5 rounded-lg text-xs sm:text-sm font-semibold border border-[var(--success)] text-[var(--success)] bg-[var(--background)] cursor-pointer touch-manipulation">✓ 완료하고 다음</button>
           <button data-cnext type="button" class="px-3.5 py-2.5 rounded-lg text-xs sm:text-sm font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer touch-manipulation disabled:opacity-40" ${cCardIdx >= filtered.length - 1 ? "disabled" : ""}>다음 →</button>
