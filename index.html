@@ -3666,6 +3666,7 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
 
   function ensureBackGuard() {
     if (isExitingApp) return;
+    if (typeof navigator !== "undefined" && navigator.userActivation && !navigator.userActivation.isActive) return;
     try {
       if (!history.state || history.state.cbtApp !== "guard") {
         history.pushState({ cbtApp: "guard" }, "");
@@ -3688,51 +3689,41 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
 
   window.addEventListener("popstate", () => {
     if (isExitingApp) return;
-    const keepGuard = ensureBackGuard;
     if (!exitAppModal.classList.contains("hidden")) {
       exitAppModal.classList.add("hidden");
-      keepGuard();
       return;
     }
     if (!planModal.classList.contains("hidden")) {
       planModal.classList.add("hidden");
-      keepGuard();
       return;
     }
     if (!homeBookmarkModal.classList.contains("hidden")) {
       homeBookmarkModal.classList.add("hidden");
-      keepGuard();
       return;
     }
     if (!syncModal.classList.contains("hidden")) {
       syncModal.classList.add("hidden");
-      keepGuard();
       return;
     }
     if (pJumpPanel.classList.contains("fixed") && !pJumpPanel.classList.contains("hidden")) {
       pJumpCloseBtn.click();
-      keepGuard();
       return;
     }
     if (window.innerWidth < 1024 && !omrPanel.classList.contains("hidden")) {
       closeMobileOmr.click();
-      keepGuard();
       return;
     }
     if (focusMode && (currentTab === "practice" || currentTab === "exam" || currentTab === "summary")) {
       focusMode = false;
       saveJson(LS_FOCUS_KEY, false);
       applyFocusMode();
-      keepGuard();
       return;
     }
     if (currentTab !== "home") {
       switchTab("home");
-      keepGuard();
       return;
     }
     exitAppModal.classList.remove("hidden");
-    keepGuard();
   });
 
   window.addEventListener("beforeunload", saveExamState);
@@ -3748,7 +3739,6 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
   try {
     history.replaceState({ cbtApp: "root" }, "");
   } catch (_) {}
-  ensureBackGuard();
 })();
 </script>
 
