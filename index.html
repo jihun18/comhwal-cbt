@@ -3664,18 +3664,31 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
   const exitAppConfirmBtn = document.getElementById("exitAppConfirmBtn");
   let isExitingApp = false;
 
+  function ensureBackGuard() {
+    if (isExitingApp) return;
+    try {
+      if (!history.state || history.state.cbtApp !== "guard") {
+        history.pushState({ cbtApp: "guard" }, "");
+      }
+    } catch (_) {}
+  }
+
+  document.addEventListener("pointerdown", ensureBackGuard, { capture: true, passive: true });
+  document.addEventListener("click", ensureBackGuard, { capture: true, passive: true });
+
   exitAppCancelBtn.addEventListener("click", () => exitAppModal.classList.add("hidden"));
   exitAppModal.addEventListener("click", e => { if (e.target === exitAppModal) exitAppModal.classList.add("hidden"); });
   exitAppConfirmBtn.addEventListener("click", () => {
     isExitingApp = true;
     exitAppModal.classList.add("hidden");
-    history.go(-2);
+    const steps = (history.state && history.state.cbtApp === "guard") ? -2 : -1;
+    history.go(steps);
     try { window.close(); } catch (_) {}
   });
 
   window.addEventListener("popstate", () => {
     if (isExitingApp) return;
-    const keepGuard = () => { try { history.pushState({ cbtApp: "guard" }, ""); } catch (_) {} };
+    const keepGuard = ensureBackGuard;
     if (!exitAppModal.classList.contains("hidden")) {
       exitAppModal.classList.add("hidden");
       keepGuard();
@@ -3734,8 +3747,8 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
   switchTab("home");
   try {
     history.replaceState({ cbtApp: "root" }, "");
-    history.pushState({ cbtApp: "guard" }, "");
   } catch (_) {}
+  ensureBackGuard();
 })();
 </script>
 
