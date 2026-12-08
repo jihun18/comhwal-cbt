@@ -1301,6 +1301,7 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
 
   // ==================== TOP TABS ====================
   let currentTab = "home";
+  let isExitingApp = false;
   const tabHome = document.getElementById("tabHome");
   const tabPractice = document.getElementById("tabPractice");
   const tabExam = document.getElementById("tabExam");
@@ -1316,8 +1317,20 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
   const practiceStatusPill = document.getElementById("practiceStatusPill");
   const examHeaderControls = document.getElementById("examHeaderControls");
 
-  function switchTab(tab) {
+  function pushAppHash(hash, stateObj) {
+    if (isExitingApp) return;
+    try {
+      if (location.hash !== hash) {
+        history.pushState(stateObj, "", hash);
+      }
+    } catch (_) {}
+  }
+
+  function switchTab(tab, fromPopstate = false) {
     currentTab = tab;
+    if (!fromPopstate && tab !== "home") {
+      pushAppHash("#" + tab, { cbtApp: "tab", tab });
+    }
     viewHome.classList.toggle("hidden", tab !== "home");
     viewPractice.classList.toggle("hidden", tab !== "practice");
     viewExam.classList.toggle("hidden", tab !== "exam");
@@ -3662,28 +3675,21 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
   const exitAppModal = document.getElementById("exitAppModal");
   const exitAppCancelBtn = document.getElementById("exitAppCancelBtn");
   const exitAppConfirmBtn = document.getElementById("exitAppConfirmBtn");
-  let isExitingApp = false;
 
-  function ensureBackGuard() {
+  document.addEventListener("click", () => {
     if (isExitingApp) return;
-    if (typeof navigator !== "undefined" && navigator.userActivation && !navigator.userActivation.isActive) return;
-    try {
-      if (!history.state || history.state.cbtApp !== "guard") {
-        history.pushState({ cbtApp: "guard" }, "");
-      }
-    } catch (_) {}
-  }
-
-  document.addEventListener("pointerdown", ensureBackGuard, { capture: true, passive: true });
-  document.addEventListener("click", ensureBackGuard, { capture: true, passive: true });
+    if (currentTab === "home" && (location.hash === "" || location.hash === "#root")) {
+      pushAppHash("#home", { cbtApp: "home" });
+    }
+  }, { capture: true, passive: true });
 
   exitAppCancelBtn.addEventListener("click", () => exitAppModal.classList.add("hidden"));
   exitAppModal.addEventListener("click", e => { if (e.target === exitAppModal) exitAppModal.classList.add("hidden"); });
   exitAppConfirmBtn.addEventListener("click", () => {
     isExitingApp = true;
     exitAppModal.classList.add("hidden");
-    const steps = (history.state && history.state.cbtApp === "guard") ? -2 : -1;
-    history.go(steps);
+    const backSteps = Math.max(1, history.length - 1);
+    history.go(-backSteps);
     try { window.close(); } catch (_) {}
   });
 
@@ -3691,39 +3697,47 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
     if (isExitingApp) return;
     if (!exitAppModal.classList.contains("hidden")) {
       exitAppModal.classList.add("hidden");
+      pushAppHash("#" + currentTab, { cbtApp: "tab", tab: currentTab });
       return;
     }
     if (!planModal.classList.contains("hidden")) {
       planModal.classList.add("hidden");
+      pushAppHash("#" + currentTab, { cbtApp: "tab", tab: currentTab });
       return;
     }
     if (!homeBookmarkModal.classList.contains("hidden")) {
       homeBookmarkModal.classList.add("hidden");
+      pushAppHash("#" + currentTab, { cbtApp: "tab", tab: currentTab });
       return;
     }
     if (!syncModal.classList.contains("hidden")) {
       syncModal.classList.add("hidden");
+      pushAppHash("#" + currentTab, { cbtApp: "tab", tab: currentTab });
       return;
     }
     if (pJumpPanel.classList.contains("fixed") && !pJumpPanel.classList.contains("hidden")) {
       pJumpCloseBtn.click();
+      pushAppHash("#" + currentTab, { cbtApp: "tab", tab: currentTab });
       return;
     }
     if (window.innerWidth < 1024 && !omrPanel.classList.contains("hidden")) {
       closeMobileOmr.click();
+      pushAppHash("#" + currentTab, { cbtApp: "tab", tab: currentTab });
       return;
     }
     if (focusMode && (currentTab === "practice" || currentTab === "exam" || currentTab === "summary")) {
       focusMode = false;
       saveJson(LS_FOCUS_KEY, false);
       applyFocusMode();
+      pushAppHash("#" + currentTab, { cbtApp: "tab", tab: currentTab });
       return;
     }
     if (currentTab !== "home") {
-      switchTab("home");
+      switchTab("home", true);
       return;
     }
     exitAppModal.classList.remove("hidden");
+    pushAppHash("#exit", { cbtApp: "exit" });
   });
 
   window.addEventListener("beforeunload", saveExamState);
@@ -3735,9 +3749,9 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
   restoreExamState();
   renderTimer();
   startTimer();
-  switchTab("home");
+  switchTab("home", true);
   try {
-    history.replaceState({ cbtApp: "root" }, "");
+    history.replaceState({ cbtApp: "root" }, "", "#root");
   } catch (_) {}
 })();
 </script>
