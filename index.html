@@ -3238,14 +3238,16 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
     } else if (action.tab === "practice") {
       pRetrySession = null;
       const savedPrac = loadJson(LS_PRAC_STATE_KEY, null);
+      const preferUnsolved = action.status === "unsolved";
       pExamVal = action.exam || "all";
       pExamFilter.value = pExamVal;
       pSubjVal = action.subj || "all";
       pSubjFilter.value = pSubjVal;
-      pStatusVal = action.status || "all";
+      pStatusVal = preferUnsolved ? "all" : (action.status || "all");
       applyPracticeFilters(false);
-      const found = (savedPrac && savedPrac.key) ? pPool.findIndex(q => q.key === savedPrac.key) : -1;
-      pIdx = found >= 0 ? found : 0;
+      const savedIdx = (savedPrac && savedPrac.key) ? pPool.findIndex(q => q.key === savedPrac.key) : -1;
+      const firstUnsolvedIdx = pPool.findIndex(q => practiceAns[q.key] === undefined || practiceAns[q.key] === null);
+      pIdx = savedIdx >= 0 ? savedIdx : (preferUnsolved && firstUnsolvedIdx >= 0 ? firstUnsolvedIdx : 0);
       renderPractice();
       switchTab("practice");
     } else if (action.tab === "exam") {
