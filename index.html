@@ -667,6 +667,17 @@
     </div>
   </div>
 
+  <!-- Exit App Confirmation Modal -->
+  <div id="exitAppModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">
+    <div class="w-full max-w-xs rounded-xl bg-[var(--card)] border border-[var(--border)] p-5 space-y-4 shadow-2xl text-center">
+      <div class="text-base font-bold">앱을 종료하겠습니까?</div>
+      <div class="grid grid-cols-2 gap-2">
+        <button id="exitAppCancelBtn" type="button" class="py-2.5 px-3 rounded-lg text-sm font-semibold border border-[var(--border)] bg-[var(--background)] cursor-pointer touch-manipulation">아니오</button>
+        <button id="exitAppConfirmBtn" type="button" class="py-2.5 px-3 rounded-lg text-sm font-bold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer touch-manipulation">네</button>
+      </div>
+    </div>
+  </div>
+
   <div id="retryWrongBanner" class="hidden fixed bottom-16 sm:bottom-4 left-1/2 -translate-x-1/2 z-40 px-4 py-2 rounded-full bg-[var(--card)] border border-[var(--primary)] shadow-lg flex items-center gap-3 text-xs whitespace-nowrap">
     <span class="font-semibold text-[var(--primary)]">오답만 다시 풀기 모드 진행 중</span>
     <button id="exitRetryWrongBtn" type="button" class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] cursor-pointer touch-manipulation">전체 결과로 복귀</button>
@@ -3648,6 +3659,69 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
     if (currentTab === "home") renderHome();
   });
 
+  const exitAppModal = document.getElementById("exitAppModal");
+  const exitAppCancelBtn = document.getElementById("exitAppCancelBtn");
+  const exitAppConfirmBtn = document.getElementById("exitAppConfirmBtn");
+  let isExitingApp = false;
+
+  exitAppCancelBtn.addEventListener("click", () => exitAppModal.classList.add("hidden"));
+  exitAppModal.addEventListener("click", e => { if (e.target === exitAppModal) exitAppModal.classList.add("hidden"); });
+  exitAppConfirmBtn.addEventListener("click", () => {
+    isExitingApp = true;
+    exitAppModal.classList.add("hidden");
+    history.go(-2);
+    try { window.close(); } catch (_) {}
+  });
+
+  window.addEventListener("popstate", () => {
+    if (isExitingApp) return;
+    const keepGuard = () => { try { history.pushState({ cbtApp: "guard" }, ""); } catch (_) {} };
+    if (!exitAppModal.classList.contains("hidden")) {
+      exitAppModal.classList.add("hidden");
+      keepGuard();
+      return;
+    }
+    if (!planModal.classList.contains("hidden")) {
+      planModal.classList.add("hidden");
+      keepGuard();
+      return;
+    }
+    if (!homeBookmarkModal.classList.contains("hidden")) {
+      homeBookmarkModal.classList.add("hidden");
+      keepGuard();
+      return;
+    }
+    if (!syncModal.classList.contains("hidden")) {
+      syncModal.classList.add("hidden");
+      keepGuard();
+      return;
+    }
+    if (pJumpPanel.classList.contains("fixed") && !pJumpPanel.classList.contains("hidden")) {
+      pJumpCloseBtn.click();
+      keepGuard();
+      return;
+    }
+    if (window.innerWidth < 1024 && !omrPanel.classList.contains("hidden")) {
+      closeMobileOmr.click();
+      keepGuard();
+      return;
+    }
+    if (focusMode && (currentTab === "practice" || currentTab === "exam" || currentTab === "summary")) {
+      focusMode = false;
+      saveJson(LS_FOCUS_KEY, false);
+      applyFocusMode();
+      keepGuard();
+      return;
+    }
+    if (currentTab !== "home") {
+      switchTab("home");
+      keepGuard();
+      return;
+    }
+    exitAppModal.classList.remove("hidden");
+    keepGuard();
+  });
+
   window.addEventListener("beforeunload", saveExamState);
 
   // Init
@@ -3658,6 +3732,10 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
   renderTimer();
   startTimer();
   switchTab("home");
+  try {
+    history.replaceState({ cbtApp: "root" }, "");
+    history.pushState({ cbtApp: "guard" }, "");
+  } catch (_) {}
 })();
 </script>
 
