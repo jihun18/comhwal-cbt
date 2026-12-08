@@ -247,6 +247,7 @@
           </div>
           <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
             <button id="pFocusEnterBtn" type="button" class="px-2.5 py-1 rounded border border-[var(--primary)] text-[var(--primary)] font-semibold hover:opacity-85 cursor-pointer touch-manipulation">문제만 보기</button>
+            <button id="pRetryPoolBtn" type="button" class="hidden px-2.5 py-1 rounded border border-[var(--warning)] text-[var(--warning)] font-semibold hover:opacity-85 cursor-pointer touch-manipulation">전체 다시 풀기</button>
             <button id="pShuffleBtn" type="button" class="px-2.5 py-1 rounded border border-[var(--border)] hover:text-[var(--foreground)] cursor-pointer touch-manipulation">랜덤</button>
             <button id="pResetHistoryBtn" type="button" class="px-2.5 py-1 rounded border border-[var(--border)] hover:text-[var(--foreground)] cursor-pointer touch-manipulation">초기화</button>
             <button id="pJumpToggleBtn" type="button" class="lg:hidden px-2.5 py-1 rounded border border-[var(--border)] text-[var(--foreground)] cursor-pointer touch-manipulation">목록</button>
@@ -268,6 +269,7 @@
           <div id="pFocusBar" class="hidden items-center justify-between gap-2 px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--card)] text-xs tabular-nums">
             <span id="pFocusProgress" class="font-bold text-[var(--foreground)] truncate">1 / 1245</span>
             <div class="flex items-center gap-1.5 shrink-0">
+              <button id="pFocusRetryPoolBtn" type="button" class="hidden px-2 py-1 rounded border border-[var(--warning)] text-[var(--warning)] bg-[var(--background)] font-semibold cursor-pointer touch-manipulation">전체 다시</button>
               <button id="pFocusShuffleBtn" type="button" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] cursor-pointer touch-manipulation">랜덤</button>
               <button id="pFocusJumpBtn" type="button" class="lg:hidden px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] cursor-pointer touch-manipulation">목록</button>
               <button id="pFocusExitBtn" type="button" class="px-2.5 py-1 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold cursor-pointer touch-manipulation">전체화면 끄기</button>
@@ -300,16 +302,16 @@
             </div>
 
             <!-- Prev / Re-try / Next Footer -->
-            <div class="shrink-0 pt-3 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
-              <button id="pPrevBtn" type="button" class="px-4 py-2 rounded-lg text-sm font-medium border border-[var(--border)] bg-[var(--background)] hover:opacity-85 cursor-pointer disabled:opacity-40">
-                ← 이전 문제
+            <div class="shrink-0 pt-3 border-t border-[var(--border)] flex items-center justify-between gap-1.5 sm:gap-2">
+              <button id="pPrevBtn" type="button" class="px-2.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border)] bg-[var(--background)] hover:opacity-85 cursor-pointer disabled:opacity-40 whitespace-nowrap shrink-0 touch-manipulation">
+                ← 이전<span class="hidden sm:inline"> 문제</span>
               </button>
-              <div class="flex items-center gap-2">
-                <button id="pRetryOneBtn" type="button" class="hidden px-3 py-2 rounded-lg text-xs font-medium border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">
-                  이 문제 다시 풀기
+              <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <button id="pRetryOneBtn" type="button" class="hidden px-2.5 sm:px-3 py-2 rounded-lg text-xs font-medium border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer whitespace-nowrap shrink-0 touch-manipulation">
+                  다시 풀기
                 </button>
-                <button id="pNextBtn" type="button" class="px-4 py-2 rounded-lg text-sm font-medium bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer disabled:opacity-40">
-                  다음 문제 →
+                <button id="pNextBtn" type="button" class="px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer disabled:opacity-40 whitespace-nowrap shrink-0 touch-manipulation">
+                  다음<span class="hidden sm:inline"> 문제</span> →
                 </button>
               </div>
             </div>
@@ -1357,6 +1359,7 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
   let pSubjVal = "all";
   let pStatusVal = "all";
   let pPool = [];
+  let pRetryKeys = null;
   let pIdx = 0;
 
   const pExamFilter = document.getElementById("pExamFilter");
@@ -1378,6 +1381,8 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
   const pProgressText = document.getElementById("pProgressText");
   const pStatsText = document.getElementById("pStatsText");
   const pShuffleBtn = document.getElementById("pShuffleBtn");
+  const pRetryPoolBtn = document.getElementById("pRetryPoolBtn");
+  const pFocusRetryPoolBtn = document.getElementById("pFocusRetryPoolBtn");
   const pResetHistoryBtn = document.getElementById("pResetHistoryBtn");
   const pJumpToggleBtn = document.getElementById("pJumpToggleBtn");
   const pJumpPanel = document.getElementById("pJumpPanel");
@@ -1400,19 +1405,23 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
   const pRetryOneBtn = document.getElementById("pRetryOneBtn");
 
   function applyPracticeFilters(resetPos = true) {
-    pPool = ALL_QUESTIONS.filter(item => {
-      if (pExamVal === "real" && EXAM_META[item.session].kind !== "real") return false;
-      else if (pExamVal === "topic" && EXAM_META[item.session].kind !== "topic") return false;
-      else if (pExamVal === "pred" && EXAM_META[item.session].kind !== "pred") return false;
-      else if (pExamVal !== "all" && pExamVal !== "real" && pExamVal !== "topic" && pExamVal !== "pred" && item.session !== pExamVal) return false;
-      if (pSubjVal !== "all" && String(item.subj) !== pSubjVal) return false;
-      const chosen = practiceAns[item.key];
-      const hasAns = chosen !== undefined && chosen !== null;
-      if (pStatusVal === "bookmarked" && !bookmarks[item.key]) return false;
-      if (pStatusVal === "wrong" && !(hasAns && chosen !== item.ans)) return false;
-      if (pStatusVal === "unsolved" && hasAns) return false;
-      return true;
-    });
+    if (pRetryKeys) {
+      pPool = ALL_QUESTIONS.filter(item => pRetryKeys.has(item.key));
+    } else {
+      pPool = ALL_QUESTIONS.filter(item => {
+        if (pExamVal === "real" && EXAM_META[item.session].kind !== "real") return false;
+        else if (pExamVal === "topic" && EXAM_META[item.session].kind !== "topic") return false;
+        else if (pExamVal === "pred" && EXAM_META[item.session].kind !== "pred") return false;
+        else if (pExamVal !== "all" && pExamVal !== "real" && pExamVal !== "topic" && pExamVal !== "pred" && item.session !== pExamVal) return false;
+        if (pSubjVal !== "all" && String(item.subj) !== pSubjVal) return false;
+        const chosen = practiceAns[item.key];
+        const hasAns = chosen !== undefined && chosen !== null;
+        if (pStatusVal === "bookmarked" && !bookmarks[item.key]) return false;
+        if (pStatusVal === "wrong" && !(hasAns && chosen !== item.ans)) return false;
+        if (pStatusVal === "unsolved" && hasAns) return false;
+        return true;
+      });
+    }
 
     pStatusBtns.forEach(btn => {
       const active = btn.dataset.pstatus === pStatusVal;
@@ -1425,8 +1434,19 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
     const examLabel = pExamVal === "all" ? "전체 21세트" : (pExamVal === "real" ? "실제·상시 기출" : (pExamVal === "topic" ? "테마별 집중" : (pExamVal === "pred" ? "2027 예상" : EXAM_META[pExamVal].short)));
     const subjLabel = pSubjVal === "all" ? "전 과목" : `${pSubjVal}과목`;
     const statusLabelMap = { all: "전체", bookmarked: "★ 체크만", wrong: "틀린 문제", unsolved: "안 푼 문제" };
-    pMobileFilterSummary.textContent = `${examLabel} · ${subjLabel} · ${statusLabelMap[pStatusVal]}`;
+    pMobileFilterSummary.textContent = pRetryKeys
+      ? `전체 다시 풀기 (${pPool.length}문항)`
+      : `${examLabel} · ${subjLabel} · ${statusLabelMap[pStatusVal]}`;
     renderPractice();
+  }
+
+  function retryCurrentPracticePool() {
+    if (pPool.length === 0) return;
+    if (!confirm(`현재 목록 ${pPool.length}문항의 풀이 기록을 지우고 처음부터 다시 풀까요?`)) return;
+    pRetryKeys = new Set(pPool.map(q => q.key));
+    pPool.forEach(q => { delete practiceAns[q.key]; });
+    saveJson(LS_PRAC_KEY, practiceAns);
+    applyPracticeFilters(true);
   }
 
   function renderPractice() {
@@ -1447,8 +1467,14 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
       pProgressText.textContent = "0 / 0";
       pFocusProgress.textContent = "0 / 0";
       pJumpGrid.innerHTML = "";
+      pRetryPoolBtn.classList.add("hidden");
+      pFocusRetryPoolBtn.classList.add("hidden");
       return;
     }
+
+    const hasAnsweredInPool = pPool.some(q => practiceAns[q.key] !== undefined && practiceAns[q.key] !== null);
+    pRetryPoolBtn.classList.toggle("hidden", !hasAnsweredInPool);
+    pFocusRetryPoolBtn.classList.toggle("hidden", !hasAnsweredInPool);
 
     pEmptyState.classList.add("hidden");
     pCard.classList.remove("hidden");
@@ -1658,12 +1684,13 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
     });
   }
 
-  pExamFilter.addEventListener("change", () => { pExamVal = pExamFilter.value; applyPracticeFilters(true); });
-  pSubjFilter.addEventListener("change", () => { pSubjVal = pSubjFilter.value; applyPracticeFilters(true); });
+  pExamFilter.addEventListener("change", () => { pRetryKeys = null; pExamVal = pExamFilter.value; applyPracticeFilters(true); });
+  pSubjFilter.addEventListener("change", () => { pRetryKeys = null; pSubjVal = pSubjFilter.value; applyPracticeFilters(true); });
   pStatusBtns.forEach(btn => {
-    btn.addEventListener("click", () => { pStatusVal = btn.dataset.pstatus; applyPracticeFilters(true); });
+    btn.addEventListener("click", () => { pRetryKeys = null; pStatusVal = btn.dataset.pstatus; applyPracticeFilters(true); });
   });
   pShowAllBtn.addEventListener("click", () => {
+    pRetryKeys = null;
     pExamVal = "all"; pSubjVal = "all"; pStatusVal = "all";
     pExamFilter.value = "all"; pSubjFilter.value = "all";
     applyPracticeFilters(true);
@@ -1689,8 +1716,11 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
     pIdx = next;
     renderPractice();
   });
+  pRetryPoolBtn.addEventListener("click", retryCurrentPracticePool);
+  pFocusRetryPoolBtn.addEventListener("click", retryCurrentPracticePool);
   pResetHistoryBtn.addEventListener("click", () => {
     if (!confirm("연습 모드의 풀이 기록(정답/오답 내역)을 초기화할까요? (체크★ 목록은 유지됩니다)")) return;
+    pRetryKeys = null;
     practiceAns = {};
     saveJson(LS_PRAC_KEY, practiceAns);
     applyPracticeFilters(true);
@@ -3175,6 +3205,7 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
       conceptInitialJumped = true;
       switchTab("summary");
     } else if (action.tab === "practice") {
+      pRetryKeys = null;
       const savedPrac = loadJson(LS_PRAC_STATE_KEY, null);
       pExamVal = action.exam || "all";
       pExamFilter.value = pExamVal;
@@ -3373,6 +3404,7 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
           <span class="text-xs font-semibold text-[var(--primary)] shrink-0 mt-1">풀기 →</span>`;
         btn.addEventListener("click", () => {
           homeBookmarkModal.classList.add("hidden");
+          pRetryKeys = null;
           pExamVal = "all";
           pExamFilter.value = "all";
           pSubjVal = "all";
@@ -3570,6 +3602,7 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
       const c = practiceAns[q.key];
       return c !== undefined && c !== null && c !== q.ans;
     });
+    pRetryKeys = null;
     pExamVal = "all";
     pExamFilter.value = "all";
     pSubjVal = "all";
