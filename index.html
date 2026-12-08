@@ -2961,6 +2961,7 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
     importSyncMsg.classList.add("hidden");
     importCodeBox.value = "";
     syncModal.classList.remove("hidden");
+    pushAppHash("#sync", { cbtApp: "modal", modal: "sync" });
   });
 
   closeSyncBtn.addEventListener("click", () => syncModal.classList.add("hidden"));
@@ -3450,6 +3451,7 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
       });
     }
     homeBookmarkModal.classList.remove("hidden");
+    pushAppHash("#bookmarks", { cbtApp: "modal", modal: "bookmarks" });
   }
 
   function renderHome() {
@@ -3532,7 +3534,7 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
           <button id="hSetPlanBtn" type="button" class="py-2.5 px-3 rounded-lg text-xs sm:text-sm font-bold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer touch-manipulation">📅 시험일 설정하기</button>
           <button id="hQuickExamBtn" type="button" class="py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold border border-[var(--border)] bg-[var(--background)] cursor-pointer touch-manipulation">2026 상시 01회 →</button>
         </div>`;
-      homePlanCard.querySelector("#hSetPlanBtn").addEventListener("click", () => { renderPlanModal(); planModal.classList.remove("hidden"); });
+      homePlanCard.querySelector("#hSetPlanBtn").addEventListener("click", () => { renderPlanModal(); planModal.classList.remove("hidden"); pushAppHash("#plan", { cbtApp: "modal", modal: "plan" }); });
       homePlanCard.querySelector("#hQuickExamBtn").addEventListener("click", () => navigateFromPlan({ tab: "practice", exam: "2026-s01", subj: "all", status: "all" }));
       return;
     }
@@ -3560,7 +3562,7 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
           <button id="hFinWeakBtn" type="button" class="py-2.5 px-3 rounded-lg text-xs sm:text-sm font-bold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer touch-manipulation">틀린·★ 복습하기 →</button>
           <button id="hFinExamBtn" type="button" class="py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold border border-[var(--border)] bg-[var(--background)] cursor-pointer touch-manipulation">60분 모의고사 →</button>
         </div>`;
-      homePlanCard.querySelector("#hOpenAllPlan").addEventListener("click", () => { renderPlanModal(); planModal.classList.remove("hidden"); });
+      homePlanCard.querySelector("#hOpenAllPlan").addEventListener("click", () => { renderPlanModal(); planModal.classList.remove("hidden"); pushAppHash("#plan", { cbtApp: "modal", modal: "plan" }); });
       homePlanCard.querySelector("#hFinWeakBtn").addEventListener("click", () => document.getElementById("homeGoWeak").click());
       homePlanCard.querySelector("#hFinExamBtn").addEventListener("click", () => switchTab("exam"));
       return;
@@ -3597,7 +3599,7 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
         ${!hasOverdue ? `<button id="hMarkDoneBtn" type="button" class="py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold border border-[var(--border)] bg-[var(--background)] cursor-pointer touch-manipulation shrink-0">☐ 완료</button>` : ""}
       </div>`;
 
-    homePlanCard.querySelector("#hOpenAllPlan").addEventListener("click", () => { renderPlanModal(); planModal.classList.remove("hidden"); });
+    homePlanCard.querySelector("#hOpenAllPlan").addEventListener("click", () => { renderPlanModal(); planModal.classList.remove("hidden"); pushAppHash("#plan", { cbtApp: "modal", modal: "plan" }); });
     homePlanCard.querySelector("#hStartMissionBtn").addEventListener("click", () => navigateFromPlan(nextUnfinished.action));
     const hResBtn = homePlanCard.querySelector("#hRescheduleBtn");
     if (hResBtn) {
@@ -3645,6 +3647,7 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
   openPlanBtn.addEventListener("click", () => {
     renderPlanModal();
     planModal.classList.remove("hidden");
+    pushAppHash("#plan", { cbtApp: "modal", modal: "plan" });
   });
   closePlanBtn.addEventListener("click", () => planModal.classList.add("hidden"));
   planModal.addEventListener("click", e => { if (e.target === planModal) planModal.classList.add("hidden"); });
