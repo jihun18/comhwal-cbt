@@ -1359,7 +1359,7 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
   let pSubjVal = "all";
   let pStatusVal = "all";
   let pPool = [];
-  let pRetryKeys = null;
+  let pRetrySession = null; // { keys: Set, answers: {} }
   let pIdx = 0;
 
   const pExamFilter = document.getElementById("pExamFilter");
@@ -1405,8 +1405,8 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
   const pRetryOneBtn = document.getElementById("pRetryOneBtn");
 
   function applyPracticeFilters(resetPos = true) {
-    if (pRetryKeys) {
-      pPool = ALL_QUESTIONS.filter(item => pRetryKeys.has(item.key));
+    if (pRetrySession) {
+      pPool = ALL_QUESTIONS.filter(item => pRetrySession.keys.has(item.key));
     } else {
       pPool = ALL_QUESTIONS.filter(item => {
         if (pExamVal === "real" && EXAM_META[item.session].kind !== "real") return false;
@@ -1434,18 +1434,16 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
     const examLabel = pExamVal === "all" ? "전체 21세트" : (pExamVal === "real" ? "실제·상시 기출" : (pExamVal === "topic" ? "테마별 집중" : (pExamVal === "pred" ? "2027 예상" : EXAM_META[pExamVal].short)));
     const subjLabel = pSubjVal === "all" ? "전 과목" : `${pSubjVal}과목`;
     const statusLabelMap = { all: "전체", bookmarked: "★ 체크만", wrong: "틀린 문제", unsolved: "안 푼 문제" };
-    pMobileFilterSummary.textContent = pRetryKeys
-      ? `전체 다시 풀기 (${pPool.length}문항)`
+    pMobileFilterSummary.textContent = pRetrySession
+      ? `재풀이 중 (${pPool.length}문항)`
       : `${examLabel} · ${subjLabel} · ${statusLabelMap[pStatusVal]}`;
     renderPractice();
   }
 
   function retryCurrentPracticePool() {
     if (pPool.length === 0) return;
-    if (!confirm(`현재 목록 ${pPool.length}문항의 풀이 기록을 지우고 처음부터 다시 풀까요?`)) return;
-    pRetryKeys = new Set(pPool.map(q => q.key));
-    pPool.forEach(q => { delete practiceAns[q.key]; });
-    saveJson(LS_PRAC_KEY, practiceAns);
+    if (!confirm(`현재 목록 ${pPool.length}문항을 기존 기록을 유지한 채 처음부터 다시 풀까요?`)) return;
+    pRetrySession = { keys: new Set(pPool.map(q => q.key)), answers: {} };
     applyPracticeFilters(true);
   }
 
@@ -1472,7 +1470,9 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
       return;
     }
 
-    const hasAnsweredInPool = pPool.some(q => practiceAns[q.key] !== undefined && practiceAns[q.key] !== null);
+    const hasAnsweredInPool = pRetrySession
+      ? Object.keys(pRetrySession.answers).length > 0
+      : pPool.some(q => practiceAns[q.key] !== undefined && practiceAns[q.key] !== null);
     pRetryPoolBtn.classList.toggle("hidden", !hasAnsweredInPool);
     pFocusRetryPoolBtn.classList.toggle("hidden", !hasAnsweredInPool);
 
@@ -1495,7 +1495,7 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
 
     renderExhibitInto(pExhibit, item.exhibit);
 
-    const chosen = practiceAns[item.key];
+    const chosen = pRetrySession ? pRetrySession.answers[item.key] : practiceAns[item.key];
     const hasAns = chosen !== undefined && chosen !== null;
     const nums = ["①", "②", "③", "④"];
 
@@ -1524,6 +1524,7 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
         btn.style.borderColor = "var(--border)";
         btn.style.backgroundColor = "var(--background)";
         btn.addEventListener("click", () => {
+          if (pRetrySession) pRetrySession.answers[item.key] = i;
           practiceAns[item.key] = i;
           saveJson(LS_PRAC_KEY, practiceAns);
           renderPractice();
@@ -1619,7 +1620,7 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
     groups.forEach(g => {
       const meta = EXAM_META[g.session] || { title: g.session, short: g.session };
       const solvedCount = g.entries.filter(({ item }) => {
-        const c = practiceAns[item.key];
+        const c = pRetrySession ? pRetrySession.answers[item.key] : practiceAns[item.key];
         return c !== undefined && c !== null;
       }).length;
       const isCurGroup = g.session === curSession;
@@ -1641,7 +1642,7 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
       g.entries.forEach(({ item, idx }) => {
         const btn = document.createElement("button");
         btn.type = "button";
-        const c = practiceAns[item.key];
+        const c = pRetrySession ? pRetrySession.answers[item.key] : practiceAns[item.key];
         const hasAns = c !== undefined && c !== null;
         const isBm = !!bookmarks[item.key];
         const isCur = idx === pIdx;
@@ -1684,13 +1685,13 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
     });
   }
 
-  pExamFilter.addEventListener("change", () => { pRetryKeys = null; pExamVal = pExamFilter.value; applyPracticeFilters(true); });
-  pSubjFilter.addEventListener("change", () => { pRetryKeys = null; pSubjVal = pSubjFilter.value; applyPracticeFilters(true); });
+  pExamFilter.addEventListener("change", () => { pRetrySession = null; pExamVal = pExamFilter.value; applyPracticeFilters(true); });
+  pSubjFilter.addEventListener("change", () => { pRetrySession = null; pSubjVal = pSubjFilter.value; applyPracticeFilters(true); });
   pStatusBtns.forEach(btn => {
-    btn.addEventListener("click", () => { pRetryKeys = null; pStatusVal = btn.dataset.pstatus; applyPracticeFilters(true); });
+    btn.addEventListener("click", () => { pRetrySession = null; pStatusVal = btn.dataset.pstatus; applyPracticeFilters(true); });
   });
   pShowAllBtn.addEventListener("click", () => {
-    pRetryKeys = null;
+    pRetrySession = null;
     pExamVal = "all"; pSubjVal = "all"; pStatusVal = "all";
     pExamFilter.value = "all"; pSubjFilter.value = "all";
     applyPracticeFilters(true);
@@ -1703,9 +1704,14 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
   });
   pRetryOneBtn.addEventListener("click", () => {
     if (pPool.length === 0) return;
-    delete practiceAns[pPool[pIdx].key];
-    saveJson(LS_PRAC_KEY, practiceAns);
-    renderPractice();
+    if (pRetrySession) {
+      delete pRetrySession.answers[pPool[pIdx].key];
+      renderPractice();
+    } else {
+      delete practiceAns[pPool[pIdx].key];
+      saveJson(LS_PRAC_KEY, practiceAns);
+      renderPractice();
+    }
   });
   pPrevBtn.addEventListener("click", () => { if (pIdx > 0) { pIdx--; renderPractice(); } });
   pNextBtn.addEventListener("click", () => { if (pIdx < pPool.length - 1) { pIdx++; renderPractice(); } });
@@ -1720,7 +1726,7 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
   pFocusRetryPoolBtn.addEventListener("click", retryCurrentPracticePool);
   pResetHistoryBtn.addEventListener("click", () => {
     if (!confirm("연습 모드의 풀이 기록(정답/오답 내역)을 초기화할까요? (체크★ 목록은 유지됩니다)")) return;
-    pRetryKeys = null;
+    pRetrySession = null;
     practiceAns = {};
     saveJson(LS_PRAC_KEY, practiceAns);
     applyPracticeFilters(true);
@@ -3205,7 +3211,7 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
       conceptInitialJumped = true;
       switchTab("summary");
     } else if (action.tab === "practice") {
-      pRetryKeys = null;
+      pRetrySession = null;
       const savedPrac = loadJson(LS_PRAC_STATE_KEY, null);
       pExamVal = action.exam || "all";
       pExamFilter.value = pExamVal;
@@ -3404,7 +3410,7 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
           <span class="text-xs font-semibold text-[var(--primary)] shrink-0 mt-1">풀기 →</span>`;
         btn.addEventListener("click", () => {
           homeBookmarkModal.classList.add("hidden");
-          pRetryKeys = null;
+          pRetrySession = null;
           pExamVal = "all";
           pExamFilter.value = "all";
           pSubjVal = "all";
@@ -3602,7 +3608,7 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
       const c = practiceAns[q.key];
       return c !== undefined && c !== null && c !== q.ans;
     });
-    pRetryKeys = null;
+    pRetrySession = null;
     pExamVal = "all";
     pExamFilter.value = "all";
     pSubjVal = "all";
