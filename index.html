@@ -141,7 +141,7 @@
           </div>
           <div class="min-w-0">
             <div class="text-sm font-bold leading-snug">실전 모의고사</div>
-            <div id="homeExamSub" class="text-[11px] text-[var(--muted-foreground)] mt-0.5 truncate">2026·2025·2020 · 과락</div>
+            <div id="homeExamSub" class="text-[11px] text-[var(--muted-foreground)] mt-0.5 truncate">2027·2026·2025 · 과락</div>
           </div>
         </button>
 
@@ -472,6 +472,13 @@
       </div>
 
       <div id="gradedContent" class="hidden space-y-6">
+        <div id="examHistoryBar" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-4 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0 flex-1">
+            <span class="text-xs font-bold text-[var(--muted-foreground)] shrink-0">응시 기록</span>
+            <select id="examHistorySelect" class="flex-1 min-w-[180px] max-w-md px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs sm:text-sm text-[var(--foreground)] cursor-pointer"></select>
+          </div>
+          <span id="examHistorySummary" class="text-xs font-semibold text-[var(--muted-foreground)] tabular-nums shrink-0"></span>
+        </div>
         <div id="verdictCard" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div class="space-y-1.5">
             <div class="flex items-center gap-2">
@@ -1327,7 +1334,15 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
   }
 
   function switchTab(tab, fromPopstate = false) {
+    if (currentTab === "exam" && tab !== "exam" && typeof syncExamTimerFromClock === "function") {
+      syncExamTimerFromClock();
+      examLastTickMs = null;
+      saveExamState();
+    }
     currentTab = tab;
+    if (tab === "exam" && !isPaused && !isGraded && !retryWrongMode) {
+      examLastTickMs = Date.now();
+    }
     if (!fromPopstate && tab !== "home") {
       pushAppHash("#" + tab, { cbtApp: "tab", tab });
     }
@@ -1851,11 +1866,17 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
 
   // ==================== MOCK EXAM MODE ====================
   const LS_EXAM_STATE_KEY = "cbt_exam_state_v1";
+  const LS_EXAM_HISTORY_KEY = "cbt_exam_history_v1";
+  let examHistory = loadJson(LS_EXAM_HISTORY_KEY, []);
+  if (!Array.isArray(examHistory)) examHistory = [];
+  let selectedHistoryId = null;
+
   let currentExamSession = document.getElementById("examSessionSelect").value || "2026-s01";
   let currentIndex = 0;
   let examAnswers = new Array(60).fill(null);
   let isGraded = false;
   let retryWrongMode = false;
+  let retryWrongAnswers = {}; // { qIdx: chosenOption } — preserves original examAnswers
   let activeIndices = Array.from({ length: 60 }, (_, i) => i);
   let wnFilter = "wrong";
 
@@ -1863,6 +1884,7 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
   let elapsedAtSubmit = 0;
   let isPaused = false;
   let timerInterval = null;
+  let examLastTickMs = null;
 
   const examSessionSelect = document.getElementById("examSessionSelect");
   const timerDisplay = document.getElementById("timerDisplay");
@@ -1890,6 +1912,9 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
 
   const notGradedBanner = document.getElementById("notGradedBanner");
   const gradedContent = document.getElementById("gradedContent");
+  const examHistoryBar = document.getElementById("examHistoryBar");
+  const examHistorySelect = document.getElementById("examHistorySelect");
+  const examHistorySummary = document.getElementById("examHistorySummary");
   const goToExamBtn = document.getElementById("goToExamBtn");
   const goToPracticeBtn = document.getElementById("goToPracticeBtn");
   const verdictBadge = document.getElementById("verdictBadge");
@@ -1941,20 +1966,45 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
     activeIndices = Array.from({ length: 60 }, (_, i) => i);
   }
 
+  function syncExamTimerFromClock() {
+    if (currentTab !== "exam" || isPaused || isGraded || retryWrongMode) {
+      examLastTickMs = null;
+      return;
+    }
+    const now = Date.now();
+    if (examLastTickMs === null) {
+      examLastTickMs = now;
+      return;
+    }
+    const deltaSec = Math.floor((now - examLastTickMs) / 1000);
+    if (deltaSec <= 0) return;
+    examLastTickMs += deltaSec * 1000;
+    const prevSec = remainingSec;
+    remainingSec = Math.max(0, remainingSec - deltaSec);
+    renderTimer();
+    if (remainingSec <= 0) {
+      clearInterval(timerInterval);
+      examLastTickMs = null;
+      submitExam(true);
+    } else if (Math.floor(prevSec / 5) !== Math.floor(remainingSec / 5)) {
+      saveExamState();
+    }
+  }
+
   function startTimer() {
     if (timerInterval) clearInterval(timerInterval);
-    timerInterval = setInterval(() => {
-      if (currentTab !== "exam" || isPaused || isGraded) return;
-      if (remainingSec > 0) {
-        remainingSec--;
-        renderTimer();
-        if (remainingSec % 5 === 0) saveExamState();
-      } else {
-        clearInterval(timerInterval);
-        submitExam(true);
-      }
-    }, 1000);
+    examLastTickMs = (currentTab === "exam" && !isPaused && !isGraded && !retryWrongMode) ? Date.now() : null;
+    timerInterval = setInterval(syncExamTimerFromClock, 1000);
   }
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") {
+      syncExamTimerFromClock();
+    } else if (currentTab === "exam" && !isPaused && !isGraded && !retryWrongMode) {
+      syncExamTimerFromClock();
+      saveExamState();
+    }
+  });
 
   function renderTimer() {
     const m = String(Math.floor(remainingSec / 60)).padStart(2, "0");
@@ -1975,11 +2025,13 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
     examAnswers = new Array(60).fill(null);
     isGraded = false;
     retryWrongMode = false;
+    retryWrongAnswers = {};
     retryWrongBanner.classList.add("hidden");
     activeIndices = Array.from({ length: 60 }, (_, i) => i);
     currentIndex = 0;
     remainingSec = 3600;
     isPaused = false;
+    examLastTickMs = null;
     submitExamBtn.textContent = "답안 제출";
     omrSubmitBtn.textContent = "최종 채점 및 결과 확인";
     renderTimer();
@@ -2016,8 +2068,9 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
 
     const nums = ["①", "②", "③", "④"];
     qOptions.innerHTML = "";
+    const curAns = retryWrongMode ? (retryWrongAnswers[qIdx] !== undefined ? retryWrongAnswers[qIdx] : null) : examAnswers[qIdx];
     item.opts.forEach((opt, i) => {
-      const chosen = examAnswers[qIdx] === i;
+      const chosen = curAns === i;
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "w-full min-h-[48px] text-left px-3.5 sm:px-4 py-3 rounded-lg border text-sm leading-snug transition-all flex items-start gap-2.5 touch-manipulation";
@@ -2046,7 +2099,11 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
           btn.style.backgroundColor = "var(--background)";
         }
         btn.addEventListener("click", () => {
-          examAnswers[qIdx] = i;
+          if (retryWrongMode) {
+            retryWrongAnswers[qIdx] = i;
+          } else {
+            examAnswers[qIdx] = i;
+          }
           renderExamQuestion();
           renderOMR();
         });
@@ -2108,7 +2165,7 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
         const btn = document.createElement("button");
         btn.type = "button";
         const isCurrent = activeIndices[currentIndex] === i;
-        const ans = examAnswers[i];
+        const ans = retryWrongMode ? (retryWrongAnswers[i] !== undefined ? retryWrongAnswers[i] : null) : examAnswers[i];
         const isBm = !!bookmarks[qKeyForExam(i)];
 
         btn.className = "relative h-8 rounded text-xs font-mono tabular-nums font-semibold border transition-all cursor-pointer flex items-center justify-center";
@@ -2161,13 +2218,30 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
 
   function submitExam(auto = false) {
     if (retryWrongMode) {
+      const list = getExamList();
+      const totalRetry = activeIndices.length;
+      const retryCorrect = activeIndices.filter(i => retryWrongAnswers[i] === list[i].ans).length;
+      // Update practiceAns for re-answered items while keeping original examAnswers intact
+      let updatedPractice = false;
+      activeIndices.forEach(i => {
+        if (retryWrongAnswers[i] !== undefined && retryWrongAnswers[i] !== null) {
+          practiceAns[qKeyForExam(i)] = retryWrongAnswers[i];
+          updatedPractice = true;
+        }
+      });
+      if (updatedPractice) saveJson(LS_PRAC_KEY, practiceAns);
+
       retryWrongMode = false;
+      retryWrongAnswers = {};
       retryWrongBanner.classList.add("hidden");
       activeIndices = Array.from({ length: 60 }, (_, i) => i);
       isGraded = true;
       renderExamQuestion();
       renderOMR();
       switchTab("result");
+      if (!auto) {
+        alert(`오답 재도전 결과: ${retryCorrect} / ${totalRetry}문항 정답!\n(최초 채점 성적과 답안 기록은 그대로 보존됩니다.)`);
+      }
       return;
     }
 
@@ -2177,8 +2251,36 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
     }
 
     isGraded = true;
-    elapsedAtSubmit = 3600 - remainingSec;
+    elapsedAtSubmit = Math.max(0, 3600 - remainingSec);
     clearInterval(timerInterval);
+    examLastTickMs = null;
+
+    // Sync answered mock-exam items into practiceAns so Home stats & Weak review stay unified
+    for (let i = 0; i < 60; i++) {
+      if (examAnswers[i] !== null) {
+        practiceAns[qKeyForExam(i)] = examAnswers[i];
+      }
+    }
+    saveJson(LS_PRAC_KEY, practiceAns);
+
+    // Permanently save graded mock exam record
+    const scored = calcScores(currentExamSession, examAnswers);
+    const rec = {
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      session: currentExamSession,
+      submittedAt: new Date().toISOString(),
+      elapsedSec: elapsedAtSubmit,
+      answers: examAnswers.slice(),
+      totalCorrect: scored.totalCorrect,
+      avg: scored.avg,
+      anyFail: scored.anyFail,
+      passed: scored.passed
+    };
+    examHistory.unshift(rec);
+    if (examHistory.length > 50) examHistory = examHistory.slice(0, 50);
+    selectedHistoryId = rec.id;
+    saveJson(LS_EXAM_HISTORY_KEY, examHistory);
+
     submitExamBtn.textContent = "채점 완료";
     omrSubmitBtn.textContent = "결과 화면 보기";
     renderExamQuestion();
@@ -2187,8 +2289,8 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
     switchTab("result");
   }
 
-  function calcScores() {
-    const list = getExamList();
+  function calcScores(sess = currentExamSession, ansArr = examAnswers) {
+    const list = EXAM_BANK[sess] || [];
     const subjects = [
       { id: 1, name: "1과목 · 컴퓨터 일반", range: [0, 20], correct: 0 },
       { id: 2, name: "2과목 · 스프레드시트 일반", range: [20, 40], correct: 0 },
@@ -2196,7 +2298,7 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
     ];
     subjects.forEach(s => {
       for (let i = s.range[0]; i < s.range[1]; i++) {
-        if (examAnswers[i] === list[i].ans) s.correct++;
+        if (list[i] && ansArr[i] === list[i].ans) s.correct++;
       }
       s.score = s.correct * 5;
       s.fail = s.score < 40;
@@ -2208,8 +2310,41 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
     return { subjects, totalCorrect, avg, anyFail, passed };
   }
 
+  function getActiveResultRecord() {
+    if (selectedHistoryId) {
+      const hit = examHistory.find(r => r.id === selectedHistoryId && EXAM_BANK[r.session]);
+      if (hit) return hit;
+    }
+    if (isGraded && EXAM_BANK[currentExamSession]) {
+      return {
+        id: null,
+        session: currentExamSession,
+        elapsedSec: elapsedAtSubmit,
+        answers: examAnswers
+      };
+    }
+    const firstValid = examHistory.find(r => EXAM_BANK[r.session]);
+    if (firstValid) {
+      selectedHistoryId = firstValid.id;
+      return firstValid;
+    }
+    return null;
+  }
+
+  function formatAttemptDate(iso) {
+    if (!iso) return "";
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return "";
+    const mm = String(d.getMonth() + 1).padStart(2, "0");
+    const dd = String(d.getDate()).padStart(2, "0");
+    const hh = String(d.getHours()).padStart(2, "0");
+    const mi = String(d.getMinutes()).padStart(2, "0");
+    return `${mm}/${dd} ${hh}:${mi}`;
+  }
+
   function renderResultView() {
-    if (!isGraded) {
+    const rec = getActiveResultRecord();
+    if (!rec) {
       notGradedBanner.classList.remove("hidden");
       gradedContent.classList.add("hidden");
       return;
@@ -2217,10 +2352,24 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
     notGradedBanner.classList.add("hidden");
     gradedContent.classList.remove("hidden");
 
-    const { subjects, totalCorrect, avg, anyFail, passed } = calcScores();
-    const mins = Math.floor(elapsedAtSubmit / 60);
-    const secs = elapsedAtSubmit % 60;
-    resultSessionBadge.textContent = EXAM_META[currentExamSession].title;
+    const validHistory = examHistory.filter(r => EXAM_BANK[r.session]);
+    if (validHistory.length > 0) {
+      examHistoryBar.classList.remove("hidden");
+      examHistorySelect.innerHTML = validHistory.map((h, i) => {
+        const meta = EXAM_META[h.session] ? EXAM_META[h.session].short : h.session;
+        const badge = h.passed ? "합격" : "불합격";
+        return `<option value="${h.id}" ${h.id === rec.id ? "selected" : ""}>${i === 0 ? "[최근] " : ""}${formatAttemptDate(h.submittedAt)} · ${meta} · ${h.avg}점 (${badge})</option>`;
+      }).join("");
+      const passCnt = validHistory.filter(h => h.passed).length;
+      examHistorySummary.textContent = `누적 ${validHistory.length}회 응시 · 합격 ${passCnt}회`;
+    } else {
+      examHistoryBar.classList.add("hidden");
+    }
+
+    const { subjects, totalCorrect, avg, anyFail, passed } = calcScores(rec.session, rec.answers);
+    const mins = Math.floor((rec.elapsedSec || 0) / 60);
+    const secs = (rec.elapsedSec || 0) % 60;
+    resultSessionBadge.textContent = EXAM_META[rec.session] ? EXAM_META[rec.session].title : rec.session;
     elapsedTimeLabel.textContent = `소요 시간 ${mins}분 ${secs}초 · 총 ${totalCorrect}/60정답`;
 
     avgScoreVal.textContent = `${avg}점`;
@@ -2267,6 +2416,11 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
   }
 
   function renderWrongNotes() {
+    const rec = getActiveResultRecord();
+    if (!rec) return;
+    const recSession = rec.session;
+    const recAnswers = rec.answers;
+
     wnFilterBtns.forEach(btn => {
       const active = btn.dataset.wnfilter === wnFilter;
       btn.className = active
@@ -2275,12 +2429,12 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
     });
 
     const nums = ["①", "②", "③", "④"];
-    const baseList = getExamList();
+    const baseList = EXAM_BANK[recSession] || [];
     let list = baseList.map((item, idx) => ({ item, idx }));
     if (wnFilter === "wrong") {
-      list = list.filter(({ item, idx }) => examAnswers[idx] !== item.ans);
+      list = list.filter(({ item, idx }) => recAnswers[idx] !== item.ans);
     } else if (wnFilter === "bookmarked") {
-      list = list.filter(({ idx }) => !!bookmarks[qKeyForExam(idx)]);
+      list = list.filter(({ idx }) => !!bookmarks[`${recSession}-${idx + 1}`]);
     }
 
     wrongNoteList.innerHTML = "";
@@ -2290,9 +2444,9 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
     }
 
     list.forEach(({ item, idx }) => {
-      const chosen = examAnswers[idx];
+      const chosen = recAnswers[idx];
       const ok = chosen === item.ans;
-      const key = qKeyForExam(idx);
+      const key = `${recSession}-${idx + 1}`;
       const isBm = !!bookmarks[key];
       const box = document.createElement("div");
       box.className = "rounded-xl border border-[var(--border)] bg-[var(--background)] p-4 space-y-2.5";
@@ -2391,7 +2545,9 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
   nextUnansweredBtn.addEventListener("click", () => {
     for (let step = 1; step <= activeIndices.length; step++) {
       const cand = (currentIndex + step) % activeIndices.length;
-      if (examAnswers[activeIndices[cand]] === null) {
+      const qIdx = activeIndices[cand];
+      const val = retryWrongMode ? (retryWrongAnswers[qIdx] !== undefined ? retryWrongAnswers[qIdx] : null) : examAnswers[qIdx];
+      if (val === null) {
         currentIndex = cand;
         renderExamQuestion();
         renderOMR();
@@ -2401,7 +2557,15 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
     alert("모든 문항에 답안을 선택했습니다!");
   });
 
-  pauseBtn.addEventListener("click", () => { if (!isGraded) { isPaused = !isPaused; renderTimer(); } });
+  pauseBtn.addEventListener("click", () => {
+    if (!isGraded) {
+      syncExamTimerFromClock();
+      isPaused = !isPaused;
+      examLastTickMs = (!isPaused && currentTab === "exam" && !retryWrongMode) ? Date.now() : null;
+      renderTimer();
+      saveExamState();
+    }
+  });
   submitExamBtn.addEventListener("click", () => { if (isGraded && !retryWrongMode) switchTab("result"); else submitExam(false); });
   omrSubmitBtn.addEventListener("click", () => { if (isGraded && !retryWrongMode) switchTab("result"); else submitExam(false); });
 
@@ -2410,15 +2574,27 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
     resetCurrentMockExam();
   });
 
+  examHistorySelect.addEventListener("change", () => {
+    selectedHistoryId = examHistorySelect.value || null;
+    renderResultView();
+  });
+
   wnFilterBtns.forEach(btn => {
     btn.addEventListener("click", () => { wnFilter = btn.dataset.wnfilter; renderWrongNotes(); });
   });
 
   retryWrongModeBtn.addEventListener("click", () => {
+    const rec = getActiveResultRecord();
+    if (!rec) return;
+    currentExamSession = rec.session;
+    examSessionSelect.value = rec.session;
+    examAnswers = rec.answers.slice();
+    elapsedAtSubmit = rec.elapsedSec || 0;
+    isGraded = true;
     const list = getExamList();
     const wrongIdxs = list.map((item, idx) => (examAnswers[idx] !== item.ans ? idx : -1)).filter(idx => idx !== -1);
     if (wrongIdxs.length === 0) { alert("틀린 문제가 없습니다!"); return; }
-    wrongIdxs.forEach(i => { examAnswers[i] = null; });
+    retryWrongAnswers = {};
     retryWrongMode = true;
     activeIndices = wrongIdxs;
     currentIndex = 0;
@@ -2453,7 +2629,7 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
     { id: "c1-12", subj: 1, cat: "5. 네트워크·인터넷·프로토콜·보안", title: "암호화(대칭키/공개키) & 보안 위협", body: "대칭키(AES 등)는 암호화와 복호화에 같은 비밀키를 씁니다. 공개키(RSA 등)는 수신자의 공개키로 암호화하고, 복호화는 수신자만 가진 비밀키로 수행합니다. 스니핑(패킷 엿보기), 스푸핑(신원 위장), 서비스 거부 공격(DoS, 정상 이용 방해), 방화벽(정책 기반 경계 통신 제어)을 구별하세요.", tip: "공개키 방식에서 복호화용 비밀키는 절대 다른 사람에게 공개하지 않습니다! 방화벽도 내부자의 모든 공격까지 막지는 못합니다." },
     { id: "c1-13", subj: 1, cat: "6. 멀티미디어·최신 AI/IT 트렌드", title: "멀티미디어 압축 형식 & 스트리밍", body: "정지 영상 손실 압축은 JPEG, 소리 손실 압축은 MP3(MIDI는 연주 명령 정보), 동영상은 AVI/MP4 등입니다. 스트리밍은 파일 전체를 받기 전에 수신되는 부분부터 바로 재생하는 기술입니다. 디지털 워터마크는 콘텐츠에 저작권·출처 식별 정보를 삽입하는 기술입니다.", tip: "모니터 해상도를 높여도 화면의 물리적 대각선 길이(인치) 자체가 늘어나는 것은 아닙니다." },
     { id: "c1-14", subj: 1, cat: "6. 멀티미디어·최신 AI/IT 트렌드", title: "인공지능(AI) 핵심 개념 & 윤리·보안", body: "가중치는 인공신경망 연결 강도로 학습 중 오차를 줄이는 방향으로 조정됩니다. LLM(대규모 언어 모델)은 문장 생성·요약에, OCR은 이미지 속 문자/숫자 인식에, 음성 인식(STT)은 발화→텍스트 변환에 쓰입니다. 사물인터넷(IoT)은 센서 측정값을 네트워크로 전송해 제어·알림에 활용합니다.", tip: "AI 필수 출제 3원칙: ① 학습 자료와 평가 자료 분리(과대평가 방지), ② AI 사용 사실과 한계 투명 고지 및 사람의 검토·재심사 책임 유지, ③ 외부 생성형 AI에 불필요한 개인 식별 정보 제외." },
-    { id: "c1-15", subj: 1, cat: "2. Windows 11 설정·시스템 관리", title: "Windows 핵심 기능 · 빠른 지원 · 최적화 예외", body: "가상 데스크톱을 제거하면 작업 중이던 앱은 이전 가상 데스크톱으로 이동하며, 시스템을 재시작해도 가상 데스크톱은 유지됩니다. 빠른 지원(원격 지원)은 지원하는 사람만 Microsoft 계정 로그인이 필요하고 받는 사람은 로그인 없이 보안 코드로 접속합니다. [설정]→[시스템]→[저장소]의 저장 공간 센스는 임시 파일·휴지통 비우기로 공간을 자동 확보하고 기본 저장 위치를 변경합니다. [태블릿] 모드를 켜도 키보드와 마우스를 사용할 수 있고, [접근성]에서 숫자 키패드 마우스 이동 및 내레이터(Win+Ctrl+Enter)를 설정합니다.", tip: "드라이브 조각 모음 및 최적화가 불가능한 3가지 대상: CD/DVD-ROM, 네트워크 드라이브, Windows가 지원하지 않는 형식으로 압축된 드라이브! 시작 메뉴 앱 위치 확인은 [자세히]→[파일 위치 열기]→바로가기 [파일 위치 열기]입니다." },
+    { id: "c1-15", subj: 1, cat: "2. Windows 11 설정·시스템 관리", title: "Windows 핵심 기능 · 빠른 지원 · 최적화 예외", body: "가상 데스크톱을 제거하면 작업 중이던 앱은 이전 가상 데스크톱으로 이동하며, 시스템을 재시작해도 가상 데스크톱은 유지됩니다. 빠른 지원(원격 지원)은 지원하는 사람만 Microsoft 계정 로그인이 필요하고 받는 사람은 로그인 없이 보안 코드로 접속합니다. [설정]→[시스템]→[저장소]의 저장 공간 센스는 임시 파일·휴지통 비우기로 공간을 자동 확보하고 기본 저장 위치를 변경합니다. Windows 11은 별도의 수동 태블릿 모드 토글 없이 키보드 분리 등 기기 상태에 따라 자동으로 태블릿 레이아웃으로 전환되며(Windows 10은 [설정]→[시스템]→[태블릿] 수동 설정), 키보드·마우스도 함께 사용할 수 있고 [접근성]에서 숫자 키패드 마우스 이동 및 내레이터(Win+Ctrl+Enter)를 설정합니다.", tip: "드라이브 조각 모음 및 최적화가 불가능한 3가지 대상: CD/DVD-ROM, 네트워크 드라이브, Windows가 지원하지 않는 형식으로 압축된 드라이브! 시작 메뉴 앱 위치 확인은 [자세히]→[파일 위치 열기]→바로가기 [파일 위치 열기]입니다." },
     { id: "c1-16", subj: 1, cat: "3. 컴퓨터 시스템·CPU·기억장치", title: "코드 체계 · 채널 · 버스 · USB · CMOS · RAID", body: "부동 소수점 연산은 실수 표현에 쓰이며 부호(1Bit)·지수부(7Bit)·가수부(소수부)로 구성됩니다. ASCII는 7비트(128자), 확장 ASCII(256자)와 EBCDIC(Zone 4+Digit 4)은 8비트, 유니코드는 전 세계 문자를 16Bit(2Byte)로 통일합니다. 채널(IOP)은 CPU와 입출력장치 속도 차 해결용 보조 처리기이고, USB는 최대 127대 연결(USB 3.0은 5Gbps·파랑 단자)·핫플러그인을 지원합니다. 펌웨어는 ROM(ROM-BIOS) 등에 탑재되어 소프트웨어 업그레이드만으로 성능을 향상합니다. 하드디스크 SATA는 직렬(Serial) 인터페이스이고, 3D 프린터 출력 속도 단위는 MMS, MICR은 자기 잉크 문자 판독기, OLED는 자체 발광 유기물질 디스플레이입니다.", tip: "CMOS 설정 항목: 날짜·시간, 하드디스크 Type, 부팅 순서, 칩셋, 시스템 암호. RAID 스트라이핑은 디스크를 나눠 기록해 속도가 빠르지만 1개라도 손상되면 데이터 복구가 불가합니다(레벨이 높을수록 신뢰·효율↑)." },
     { id: "c1-17", subj: 1, cat: "5. 네트워크·인터넷·프로토콜·보안", title: "OS 운영 방식 · 네트워크 장비 · 보안 위협 4유형 & 최신 IT", body: "로더(Loader)는 실행 모듈에 번지를 지정해 메모리에 적재하며, OS 운영 방식에는 실시간·분산·다중 프로그래밍(1 CPU)·다중 처리(다수 CPU)·시분할 시스템이 있습니다. 네트워크 장비 중 브리지(데이터 링크 계층)는 네트워크 분할로 트래픽을 줄이고, 라우터는 최적 IP 경로를 설정하며, 게이트웨이는 다른 네트워크와의 출입구입니다. OSI 주소는 링크(MAC)·네트워크(IP)·전송(포트)·응용(메일 주소)입니다. 텔레매틱스(통신+자동차), 핀테크(크라우드펀딩·로보어드바이저), 지그비(저전력·2.4GHz), RFID(전자태그·주파수 제약), 모핑(2이미지 변환 통합), 안티앨리어싱(계단 현상 제거 필터링)도 단골입니다.", tip: "보안 위협 4유형: 가로막기(흐름 방해→가용성 저해), 가로채기(도청·유출→기밀성 저해), 수정(내용 변조→무결성 저해), 위조(송신자 위장→무결성 저해). 셰어웨어(기능/기간 제한 무료)·패치(오류/성능 파일 변경)·벤치마크(실제 조건 성능 시험)도 함께 기억하세요." },
 
@@ -2962,7 +3138,7 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
   }
 
   openSyncBtn.addEventListener("click", () => {
-    const payload = { v: 1, bm: bookmarks, pr: practiceAns, co: conceptDone, pl: planState };
+    const payload = { v: 2, bm: bookmarks, pr: practiceAns, co: conceptDone, pl: planState, eh: examHistory };
     exportCodeBox.value = encodeSyncData(payload);
     copySyncMsg.classList.add("hidden");
     importSyncMsg.classList.add("hidden");
@@ -3005,6 +3181,10 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
             customDates: parsed.pl.customDates || {}
           };
         }
+        if (Array.isArray(parsed.eh)) {
+          examHistory = parsed.eh.slice(0, 50);
+          selectedHistoryId = examHistory[0] ? examHistory[0].id : null;
+        }
       } else {
         bookmarks = { ...bookmarks, ...inBm };
         practiceAns = { ...practiceAns, ...inPr };
@@ -3018,11 +3198,18 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
             customDates: { ...(planState.customDates || {}), ...(parsed.pl.customDates || {}) }
           };
         }
+        if (Array.isArray(parsed.eh)) {
+          const seenIds = new Set(examHistory.map(h => h.id));
+          parsed.eh.forEach(h => { if (h && h.id && !seenIds.has(h.id)) examHistory.push(h); });
+          examHistory.sort((a, b) => String(b.submittedAt || "").localeCompare(String(a.submittedAt || "")));
+          if (examHistory.length > 50) examHistory = examHistory.slice(0, 50);
+        }
       }
       saveJson(LS_BM_KEY, bookmarks);
       saveJson(LS_PRAC_KEY, practiceAns);
       saveJson(LS_CONCEPT_KEY, conceptDone);
       saveJson(LS_PLAN_KEY, planState);
+      saveJson(LS_EXAM_HISTORY_KEY, examHistory);
 
       updateGlobalBookmarkCount();
       updatePlanButtonBadge();
@@ -3135,29 +3322,45 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
     const spanDays = Math.max(1, Math.round((targetObj - startObj) / 86400000));
 
     const cramPool = [
-      { phase: "벼락치기 1", title: "전 과목 핵심 개념 + 필수함수 30선", desc: "개념학습 '미완료' 카드를 훑고, 필수함수 30선으로 2과목 기본기 잡기", action: { tab: "summary", cSubj: "all" } },
-      { phase: "벼락치기 2", title: "최신 2026년 상시 01·02회 집중 풀이", desc: "연습 모드에서 바로 정답·해설 확인하며 빈출 패턴 익히기 (120문항)", action: { tab: "practice", exam: "2026-s01", subj: "all", status: "all" } },
-      { phase: "벼락치기 3", title: "2026 상시 03회 실전 모의고사 + 오답 복습", desc: "60분 타이머 실전 응시 후 틀린 문제·★ 체크 문제 최종 점검", action: { tab: "exam", exam: "2026-s03" } }
+      { key: "cram-summary", phase: "벼락치기 1", title: "전 과목 핵심 개념 45장 + 치트시트", desc: "Windows 11·AI·Excel·Access 핵심 개념 미완료 카드 빠르게 훑기", action: { tab: "summary", cSubj: "all" } },
+      { key: "cram-2027-12", phase: "벼락치기 2", title: "2027 개정 예상 기출 (12월 · 60문항)", desc: "연습 모드에서 2027 신기준 Windows 11·AI·실전 패턴 즉시 확인", action: { tab: "practice", exam: "2027-12", subj: "all", status: "all" } },
+      { key: "cram-exam-2027-11", phase: "벼락치기 3", title: "60분 실전 모의고사 (2027.11 예상)", desc: "60분 타이머 실전 응시 후 과락(40점↑)·평균(60점↑) 및 오답 최종 점검", action: { tab: "exam", exam: "2027-11" } }
     ];
 
     const standardPool = [
-      { phase: "1단계 · 개념", title: "1과목(컴퓨터 일반) 핵심 개념 17장", desc: "Windows 10/11, CPU, 네트워크, 보안, AI 윤리 기본 이론 마스터", action: { tab: "summary", cSubj: "1" } },
-      { phase: "1단계 · 개념", title: "2과목(스프레드시트) 핵심 개념 14장", desc: "표시형식·오류값·필수함수·차트·배열수식·VBA 개념 정리", action: { tab: "summary", cSubj: "2" } },
-      { phase: "1단계 · 개념", title: "3과목(데이터베이스) 핵심 개념 14장", desc: "키·정규화·입력마스크·SQL·폼/보고서 속성·매크로 정복", action: { tab: "summary", cSubj: "3" } },
-      { phase: "1단계 · 유형", title: "종류·순서 10선 + 필수함수 30선", desc: "매회 출제되는 순서·함수 유형 40문항 다지기", action: { tab: "practice", exam: "topic-func30", subj: "all", status: "all" } },
-      { phase: "1단계 · 유형", title: "필수계산 20선 + 필수코드 25선", desc: "고급필터·배열수식 계산 & VBA 프로시저 45문항 정복", action: { tab: "practice", exam: "topic-code25", subj: "all", status: "all" } },
-      { phase: "2단계 · 함정", title: "잘못된 문장 찾기 200문제 (전반부)", desc: "'옳지 않은 것은?' 함정 선지 집중 훈련 (1~100번)", action: { tab: "practice", exam: "topic-wrong200", subj: "all", status: "unsolved" } },
-      { phase: "2단계 · 함정", title: "잘못된 문장 찾기 200문제 (후반부)", desc: "2·3과목 자주 나오는 오답 보기 구별하기 (101~200번)", action: { tab: "practice", exam: "topic-wrong200", subj: "all", status: "unsolved" } },
-      { phase: "2단계 · 기출", title: "2025년 상시 01회 실제 기출", desc: "연습 모드로 해설 확인하며 60문항 풀이", action: { tab: "practice", exam: "2025-s01", subj: "all", status: "all" } },
-      { phase: "2단계 · 기출", title: "2025년 상시 02·03회 실제 기출", desc: "출제 패턴 반복 숙달 (120문항)", action: { tab: "practice", exam: "2025-s02", subj: "all", status: "all" } },
-      { phase: "2단계 · 기출", title: "2025년 상시 04·05회 실제 기출", desc: "약점 과목 중심으로 120문항 집중 연습", action: { tab: "practice", exam: "2025-s04", subj: "all", status: "all" } },
-      { phase: "2단계 · 기출", title: "2025년 상시 06회 + 2020 실제 기출", desc: "현행 기출 기본기 완벽 점검", action: { tab: "practice", exam: "2025-s06", subj: "all", status: "all" } },
-      { phase: "2단계 · 최신", title: "2026년 상시 01회 최신 기출", desc: "최신 출제 경향 60문항 집중 풀이", action: { tab: "practice", exam: "2026-s01", subj: "all", status: "all" } },
-      { phase: "2단계 · 최신", title: "2026년 상시 02회 최신 기출", desc: "최신 기출 빈출 계산·SQL 확인", action: { tab: "practice", exam: "2026-s02", subj: "all", status: "all" } },
-      { phase: "3단계 · 실전", title: "60분 실전 모의고사 (2026 상시 03회)", desc: "실제 시험처럼 시간 재고 과락(40점↑)·평균(60점↑) 체크", action: { tab: "exam", exam: "2026-s03" } },
-      { phase: "3단계 · 실전", title: "60분 실전 모의고사 (2020.07 실제 기출)", desc: "공개 기출로 최종 시간 안배 및 실전 감각 점검", action: { tab: "exam", exam: "2020-07" } },
-      { phase: "3단계 · 복습", title: "틀린 문제 & ★ 체크한 문제 총정리", desc: "누적 오답과 체크 문항만 다시 풀며 취약점 제로화", action: { tab: "practice", exam: "all", subj: "all", status: "wrong" } },
-      { phase: "3단계 · 복습", title: "시험 직전 ★ 체크 + 개념 최종 점검", desc: "핵심 출제 포인트와 헷갈리는 개념 한 번 더 훑기", action: { tab: "practice", exam: "all", subj: "all", status: "bookmarked" } }
+      { key: "c-s1", phase: "1단계 · 개념", title: "1과목(컴퓨터 일반) 핵심 개념 17장", desc: "Windows 11, CPU, 네트워크, 보안, AI 윤리 기본 이론 마스터", action: { tab: "summary", cSubj: "1" } },
+      { key: "c-s2", phase: "1단계 · 개념", title: "2과목(스프레드시트) 핵심 개념 14장", desc: "표시형식·오류값·필수함수·차트·배열수식·VBA 개념 정리", action: { tab: "summary", cSubj: "2" } },
+      { key: "c-s3", phase: "1단계 · 개념", title: "3과목(데이터베이스) 핵심 개념 14장", desc: "키·정규화·입력마스크·SQL·폼/보고서 속성·매크로 정복", action: { tab: "summary", cSubj: "3" } },
+      { key: "t-func30", phase: "1단계 · 유형", title: "필수함수문제 30선 집중 풀이", desc: "매회 출제되는 Excel 핵심 함수 30문항 다지기", action: { tab: "practice", exam: "topic-func30", subj: "all", status: "all" } },
+      { key: "t-calc20", phase: "1단계 · 유형", title: "필수계산문제 20선 집중 풀이", desc: "고급필터·배열수식·계산 문제 20문항 집중 훈련", action: { tab: "practice", exam: "topic-calc20", subj: "all", status: "all" } },
+      { key: "t-code25", phase: "1단계 · 유형", title: "필수코드문제 25선 집중 풀이", desc: "Excel VBA·Access 이벤트·SQL 코드 25문항 정복", action: { tab: "practice", exam: "topic-code25", subj: "all", status: "all" } },
+      { key: "t-order10", phase: "1단계 · 유형", title: "종류·순서 문제 10선 집중 풀이", desc: "단골 암기 순서·분류 유형 10문항 빠르게 정리", action: { tab: "practice", exam: "topic-order10", subj: "all", status: "all" } },
+      { key: "p-2027-08", phase: "2단계 · 2027개정", title: "2027.08 개정 예상 기출 (60문항)", desc: "2027 신기준 Windows 11·AI·ICT 융합 핵심 60문항 연습", action: { tab: "practice", exam: "2027-08", subj: "all", status: "all" } },
+      { key: "p-2027-09", phase: "2단계 · 2027개정", title: "2027.09 개정 예상 기출 (60문항)", desc: "Windows 11 설정·생성형 AI·실전 함수 60문항 연습", action: { tab: "practice", exam: "2027-09", subj: "all", status: "all" } },
+      { key: "p-2027-10", phase: "2단계 · 2027개정", title: "2027.10 개정 예상 기출 (60문항)", desc: "개정 출제기준 전 과목 밸런스 60문항 연습", action: { tab: "practice", exam: "2027-10", subj: "all", status: "all" } },
+      { key: "t-wrong200", phase: "2단계 · 함정", title: "잘못된 문장 찾기 200문제 집중 훈련", desc: "'옳지 않은 것은?' 함정 선지 구별 집중 연습", action: { tab: "practice", exam: "topic-wrong200", subj: "all", status: "unsolved" } },
+      { key: "p-2026-s01", phase: "2단계 · 기출", title: "2026년 상시 01회 기출 연습 (60문항)", desc: "최신 상시 출제 패턴 해설과 함께 60문항 풀이", action: { tab: "practice", exam: "2026-s01", subj: "all", status: "all" } },
+      { key: "p-2026-s02", phase: "2단계 · 기출", title: "2026년 상시 02회 기출 연습 (60문항)", desc: "빈출 계산·SQL·네트워크 60문항 집중 풀이", action: { tab: "practice", exam: "2026-s02", subj: "all", status: "all" } },
+      { key: "p-2025-s01", phase: "2단계 · 기출", title: "2025년 상시 01회 기출 연습 (60문항)", desc: "기본기 다지기용 상시 기출 60문항 연습", action: { tab: "practice", exam: "2025-s01", subj: "all", status: "all" } },
+      { key: "e-2027-11", phase: "3단계 · 실전", title: "60분 실전 모의고사 (2027.11 예상)", desc: "2027 개정 예상 60문항 실전 응시 · 과락/평균 점검", action: { tab: "exam", exam: "2027-11" } },
+      { key: "e-2027-12", phase: "3단계 · 실전", title: "60분 실전 모의고사 (2027.12 예상)", desc: "최종 2027 개정 실전 모의고사로 시간 안배 검증", action: { tab: "exam", exam: "2027-12" } },
+      { key: "e-2026-s03", phase: "3단계 · 실전", title: "60분 실전 모의고사 (2026 상시 03회)", desc: "실제 시험처럼 60분 타이머로 실전 감각 최종 점검", action: { tab: "exam", exam: "2026-s03" } },
+      { key: "r-wrong", phase: "3단계 · 복습", title: "틀린 문제 총정리 복습", desc: "연습·모의고사 누적 오답만 모아 취약점 제로화", action: { tab: "practice", exam: "all", subj: "all", status: "wrong" } },
+      { key: "r-bookmarked", phase: "3단계 · 복습", title: "시험 직전 ★ 체크 문제 최종 점검", desc: "체크해 둔 핵심·헷갈리는 문제만 최종 복습", action: { tab: "practice", exam: "all", subj: "all", status: "bookmarked" } }
+    ];
+
+    const extraFillPool = [
+      { key: "p-subj1-pred", phase: "1단계 · 보강", title: "1과목(컴퓨터 일반) 2027 예상 집중 연습", desc: "Windows 11·AI·최신 ICT 집중 1과목 문항 풀이", action: { tab: "practice", exam: "pred", subj: "1", status: "unsolved" } },
+      { key: "p-subj2-real", phase: "1단계 · 보강", title: "2과목(스프레드시트) 기출 집중 연습", desc: "방금 본 2과목 개념을 기출 문항으로 바로 적용", action: { tab: "practice", exam: "real", subj: "2", status: "unsolved" } },
+      { key: "p-subj3-real", phase: "1단계 · 보강", title: "3과목(데이터베이스) 기출 집중 연습", desc: "방금 본 3과목 개념을 기출 문항으로 바로 적용", action: { tab: "practice", exam: "real", subj: "3", status: "unsolved" } },
+      { key: "p-2025-s02", phase: "2단계 · 기출", title: "2025년 상시 02회 기출 연습 (60문항)", desc: "출제 패턴 반복 숙달 60문항 연습", action: { tab: "practice", exam: "2025-s02", subj: "all", status: "all" } },
+      { key: "p-2025-s03", phase: "2단계 · 기출", title: "2025년 상시 03회 기출 연습 (60문항)", desc: "빈출 유형 강화 60문항 연습", action: { tab: "practice", exam: "2025-s03", subj: "all", status: "all" } },
+      { key: "p-2025-s04", phase: "2단계 · 기출", title: "2025년 상시 04회 기출 연습 (60문항)", desc: "약점 과목 중심 60문항 집중 연습", action: { tab: "practice", exam: "2025-s04", subj: "all", status: "all" } },
+      { key: "p-2025-s05", phase: "2단계 · 기출", title: "2025년 상시 05회 기출 연습 (60문항)", desc: "전 과목 실전 감각 다지기 60문항 연습", action: { tab: "practice", exam: "2025-s05", subj: "all", status: "all" } },
+      { key: "p-2025-s06", phase: "2단계 · 기출", title: "2025년 상시 06회 기출 연습 (60문항)", desc: "상시 기출 마무리 60문항 연습", action: { tab: "practice", exam: "2025-s06", subj: "all", status: "all" } },
+      { key: "e-2020-07", phase: "3단계 · 실전", title: "60분 실전 모의고사 (2020.07 실제 기출)", desc: "공개 기출 60문항으로 실전 시간 안배 연습", action: { tab: "exam", exam: "2020-07" } },
+      { key: "e-2020-02", phase: "3단계 · 실전", title: "60분 실전 모의고사 (2020.02 실제 기출)", desc: "공개 기출 60문항 추가 실전 응시", action: { tab: "exam", exam: "2020-02" } },
+      { key: "r-mid-wrong", phase: "2단계 · 복습", title: "누적 틀린 문제 중간 복습", desc: "지금까지 푼 문제 중 틀린 문제만 골라 다시 풀기", action: { tab: "practice", exam: "all", subj: "all", status: "wrong" } }
     ];
 
     const totalDays = Math.min(spanDays, 30);
@@ -3165,12 +3368,17 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
     const days = [];
 
     const makeDayEntry = (d, itemObj) => {
-      const id = `d-${d + 1}`;
+      const legacyId = `d-${d + 1}`;
+      const id = itemObj.key || legacyId;
+      // Migrate legacy positional completion/date once if present
+      if (planState.done && planState.done[legacyId] && !planState.done[id]) {
+        planState.done[id] = true;
+      }
       const offset = (spanDays > totalDays && totalDays > 1)
         ? Math.round((d * (spanDays - 1)) / (totalDays - 1))
         : d;
       const defaultYmd = addDaysYMD(startObj, offset);
-      const ymdVal = (planState.customDates && planState.customDates[id]) || defaultYmd;
+      const ymdVal = (planState.customDates && (planState.customDates[id] || planState.customDates[legacyId])) || defaultYmd;
       const isDone = !!(planState.done && planState.done[id]);
       return {
         id,
@@ -3187,48 +3395,33 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
       for (let d = 0; d < totalDays; d++) {
         const srcIdx = totalDays === 1 ? 2 : (totalDays === 2 ? (d === 0 ? 0 : 2) : d);
         const item = cramPool[srcIdx];
-        const title = totalDays === 1
-          ? "시험 직전 1일 총정리 (개념 + 2026 상시 01회 + 오답)"
-          : (totalDays === 2 && d === 1 ? "2026 상시 01~03회 모의고사 + 오답 총복습" : item.title);
-        days.push(makeDayEntry(d, { ...item, title }));
+        days.push(makeDayEntry(d, { ...item }));
       }
-    } else {
+    } else if (totalDays <= standardPool.length) {
       for (let d = 0; d < totalDays; d++) {
         const poolIdx = Math.min(
           standardPool.length - 1,
           Math.floor((d * standardPool.length) / totalDays)
         );
-        let item = { ...standardPool[poolIdx] };
-        if (d > 0 && Math.floor(((d - 1) * standardPool.length) / totalDays) === poolIdx) {
-          if (item.action.tab === "summary") {
-            item = {
-              phase: item.phase,
-              title: `${item.action.cSubj}과목 기출 집중 연습 (약점 보완)`,
-              desc: `방금 본 ${item.action.cSubj}과목 개념을 실제 기출로 바로 적용해 보기`,
-              action: { tab: "practice", exam: "real", subj: item.action.cSubj, status: "unsolved" }
-            };
-          } else if (item.action.exam === "2025-s02") {
-            item = { ...item, title: "2025년 상시 03회 실제 기출", action: { tab: "practice", exam: "2025-s03", subj: "all", status: "all" } };
-          } else if (item.action.exam === "2025-s04") {
-            item = { ...item, title: "2025년 상시 05회 실제 기출", action: { tab: "practice", exam: "2025-s05", subj: "all", status: "all" } };
-          } else if (item.action.tab === "practice" && item.action.status !== "wrong") {
-            item = {
-              phase: "2단계 · 복습",
-              title: "누적 틀린 문제 중간 복습",
-              desc: "지금까지 푼 문제 중 틀린 문제만 골라 다시 풀기",
-              action: { tab: "practice", exam: "all", subj: "all", status: "wrong" }
-            };
-          } else {
-            item = {
-              phase: "3단계 · 실전",
-              title: "60분 실전 모의고사 (2025 상시 01회)",
-              desc: "모의고사 모드로 점수·과락 여부 최종 확인",
-              action: { tab: "exam", exam: "2025-s01" }
-            };
-          }
-        }
-        days.push(makeDayEntry(d, item));
+        days.push(makeDayEntry(d, { ...standardPool[poolIdx] }));
       }
+    } else {
+      const extraNeeded = totalDays - standardPool.length;
+      const chosenExtras = extraFillPool.slice(0, extraNeeded);
+      const merged = [
+        standardPool[0],
+        ...(chosenExtras.filter(x => x.key === "p-subj1-pred")),
+        standardPool[1],
+        ...(chosenExtras.filter(x => x.key === "p-subj2-real")),
+        standardPool[2],
+        ...(chosenExtras.filter(x => x.key === "p-subj3-real")),
+        ...standardPool.slice(3, 14),
+        ...chosenExtras.filter(x => x.key.startsWith("p-2025-") || x.key === "r-mid-wrong"),
+        ...standardPool.slice(14, 17),
+        ...chosenExtras.filter(x => x.key.startsWith("e-2020-")),
+        ...standardPool.slice(17)
+      ].slice(0, totalDays);
+      merged.forEach((item, d) => days.push(makeDayEntry(d, { ...item })));
     }
 
     return { status: "ok", diff, totalDays, spanDays, restDays, days };
@@ -3464,9 +3657,21 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
   }
 
   function renderHome() {
+    // Unified stats: practiceAns + any answered items in saved mock exam history
+    const unifiedAns = { ...practiceAns };
+    for (let i = examHistory.length - 1; i >= 0; i--) {
+      const rec = examHistory[i];
+      if (!rec || !Array.isArray(rec.answers)) continue;
+      rec.answers.forEach((ans, idx) => {
+        if (ans !== null && ans !== undefined) {
+          const k = `${rec.session}-${idx + 1}`;
+          if (unifiedAns[k] === undefined || unifiedAns[k] === null) unifiedAns[k] = ans;
+        }
+      });
+    }
     let solved = 0, okCnt = 0, wrongCnt = 0;
     ALL_QUESTIONS.forEach(q => {
-      const c = practiceAns[q.key];
+      const c = unifiedAns[q.key];
       if (c !== undefined && c !== null) {
         solved++;
         if (c === q.ans) okCnt++;
@@ -3501,17 +3706,26 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
     }
 
     const examInProgress = !isGraded && !retryWrongMode && (examAnswers.some(a => a !== null) || currentIndex > 0);
+    const latestExam = examHistory.find(r => EXAM_BANK[r.session]);
     if (examInProgress && EXAM_META[currentExamSession]) {
       const answeredLen = examAnswers.filter(a => a !== null).length;
       homeExamBadge.textContent = `진행 중 · ${currentIndex + 1}번`;
       homeExamBadge.style.background = "color-mix(in srgb, var(--warning) 16%, var(--background))";
       homeExamBadge.style.color = "var(--warning)";
       homeExamSub.textContent = `${EXAM_META[currentExamSession].short} · ${answeredLen}/60 풀이`;
+    } else if (latestExam) {
+      homeExamBadge.textContent = `최근 ${latestExam.avg}점`;
+      homeExamBadge.style.background = latestExam.passed
+        ? "color-mix(in srgb, var(--success) 16%, var(--background))"
+        : "color-mix(in srgb, var(--error) 14%, var(--background))";
+      homeExamBadge.style.color = latestExam.passed ? "var(--success)" : "var(--error)";
+      const metaShort = EXAM_META[latestExam.session] ? EXAM_META[latestExam.session].short : latestExam.session;
+      homeExamSub.textContent = `${metaShort} · ${latestExam.passed ? "합격" : "불합격"} (${examHistory.length}회)`;
     } else {
       homeExamBadge.textContent = "60분 실전";
       homeExamBadge.style.background = "";
       homeExamBadge.style.color = "";
-      homeExamSub.textContent = "2026·2025·2020 · 과락";
+      homeExamSub.textContent = "2027·2026·2025 · 과락";
     }
 
     const firstUnf = CONCEPT_BANK.find(c => !conceptDone[c.id]);
@@ -3541,10 +3755,10 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
         </div>
         <div class="grid grid-cols-2 gap-2 pt-0.5">
           <button id="hSetPlanBtn" type="button" class="py-2.5 px-3 rounded-lg text-xs sm:text-sm font-bold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer touch-manipulation">📅 시험일 설정하기</button>
-          <button id="hQuickExamBtn" type="button" class="py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold border border-[var(--border)] bg-[var(--background)] cursor-pointer touch-manipulation">2026 상시 01회 →</button>
+          <button id="hQuickExamBtn" type="button" class="py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold border border-[var(--border)] bg-[var(--background)] cursor-pointer touch-manipulation">2027.12 예상 →</button>
         </div>`;
       homePlanCard.querySelector("#hSetPlanBtn").addEventListener("click", () => { renderPlanModal(); planModal.classList.remove("hidden"); pushAppHash("#plan", { cbtApp: "modal", modal: "plan" }); });
-      homePlanCard.querySelector("#hQuickExamBtn").addEventListener("click", () => navigateFromPlan({ tab: "practice", exam: "2026-s01", subj: "all", status: "all" }));
+      homePlanCard.querySelector("#hQuickExamBtn").addEventListener("click", () => navigateFromPlan({ tab: "practice", exam: "2027-12", subj: "all", status: "all" }));
       return;
     }
 
@@ -3665,7 +3879,12 @@ EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 �
     const val = examDateInput.value;
     if (!val) { alert("시험 날짜를 먼저 선택해 주세요."); return; }
     if (planState.date !== val) {
-      planState = { date: val, startDate: getTodayYMD(), done: {}, customDates: {} };
+      // Preserve stable taskKey completions while dropping legacy positional d-* keys & customDates
+      const keptDone = {};
+      Object.entries(planState.done || {}).forEach(([k, v]) => {
+        if (v && !/^d-\d+$/.test(k)) keptDone[k] = true;
+      });
+      planState = { date: val, startDate: getTodayYMD(), done: keptDone, customDates: {} };
     } else if (!planState.startDate) {
       planState.startDate = getTodayYMD();
     }
