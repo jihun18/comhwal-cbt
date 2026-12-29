@@ -3,6 +3,7 @@
 컴퓨터활용능력 1급 필기 시험(1과목 컴퓨터 일반 · 2과목 스프레드시트 일반 · 3과목 데이터베이스 일반)을 PC와 모바일에서 바로 학습·모의응시할 수 있는 단일 HTML 기반 웹 앱(PWA)입니다.
 
 - **바로 사용하기 (GitHub Pages)**: https://jihun18.github.io/comhwal-cbt/
+- **최종 상세 평가 리포트 (`f1d9a3c` 기준, 97/100 · A+)**: [EVALUATION.md](./EVALUATION.md)
 
 ---
 
@@ -73,5 +74,6 @@ comhwal-1-cbt/
 ├── sw.js               # Service Worker v11 (로컬 자산 프리캐시 + 오프라인 폴백)
 ├── icon-192.png        # PWA 앱 아이콘 (192x192)
 ├── icon-512.png        # PWA 앱 아이콘 (512x512)
+├── EVALUATION.md       # 최종 상세 평가 리포트 (2027 개정 적합성 · 품질 · 2주 추천 학습법)
 └── README.md           # 프로젝트 안내 문서
 ```
