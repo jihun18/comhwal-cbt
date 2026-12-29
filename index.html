@@ -1673,6 +1673,7 @@ EXAM_BANK["topic-2027-50"] = [{"n":1,"subj":1,"q":"다음 중 Windows 11의 [설
   }
 
   function renderPracticeJumpGrid() {
+    const unifiedMap = buildUnifiedRecordMap();
     pJumpGrid.innerHTML = "";
     const curSession = pPool[pIdx] ? pPool[pIdx].session : null;
     const groups = [];
