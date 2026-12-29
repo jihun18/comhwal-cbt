@@ -1228,7 +1228,11 @@ EXAM_BANK["topic-2027-50"] = [{"n":1,"subj":1,"q":"다음 중 Windows 11의 [설
       for (let i = examHistory.length - 1; i >= 0; i--) {
         const rec = examHistory[i];
         if (!rec || rec.isRetry || !Array.isArray(rec.answers)) continue;
-        const retriedOk = new Set(Array.isArray(rec.retriedCorrect) ? rec.retriedCorrect : []);
+        const retriedOk = new Set(
+          Array.isArray(rec.retriedCorrect)
+            ? rec.retriedCorrect.map(Number)
+            : Object.keys(rec.retriedCorrect || {}).filter(k => rec.retriedCorrect[k] === true).map(Number)
+        );
         const bankArr = EXAM_BANK[rec.session] || [];
         rec.answers.forEach((ans, idx) => {
           const q = bankArr[idx];
@@ -2096,7 +2100,7 @@ EXAM_BANK["topic-2027-50"] = [{"n":1,"subj":1,"q":"다음 중 Windows 11의 [설
     const subjNames = { 1: "1과목 : 컴퓨터 일반", 2: "2과목 : 스프레드시트 일반", 3: "3과목 : 데이터베이스 일반" };
 
     qNumberBadge.textContent = `${item.n}번`;
-    const isWin10LegacyExam = !currentSession.startsWith("2027-") && currentSession !== "topic-2027-50" && /Windows\s*10/i.test(item.q);
+    const isWin10LegacyExam = !currentExamSession.startsWith("2027-") && currentExamSession !== "topic-2027-50" && /Windows\s*10/i.test(item.q);
     qSubjectLabel.innerHTML = isWin10LegacyExam
       ? `${subjNames[item.subj]} <span class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-bold" style="background: color-mix(in srgb, var(--warning) 16%, var(--background)); color: var(--warning);">구기준(Win 10)</span>`
       : subjNames[item.subj];
