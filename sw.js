@@ -1,8 +1,9 @@
-// sw v3 - offline precache + runtime cache
-const CACHE_NAME = "comhwal-cbt-v3";
+// sw v4 - full offline precache (local vendor/tailwind.css, no external CDN)
+const CACHE_NAME = "comhwal-cbt-v4";
 const PRECACHE_URLS = [
   "./",
   "./index.html",
+  "./vendor/tailwind.css",
   "./manifest.json",
   "./icon-192.png",
   "./icon-512.png"
@@ -34,7 +35,7 @@ self.addEventListener("fetch", (event) => {
   event.respondWith(
     fetch(req)
       .then((res) => {
-        if (res && (res.status === 200 || res.type === "opaque")) {
+        if (res && res.status === 200 && res.type === "basic") {
           const copy = res.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)).catch(() => {});
         }
