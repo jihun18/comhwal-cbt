@@ -1,5 +1,5 @@
-// sw v7 - full offline precache (local vendor/tailwind.css, no external CDN)
-const CACHE_NAME = "comhwal-cbt-v7";
+// sw v8 - full offline precache (local vendor/tailwind.css, no external CDN)
+const CACHE_NAME = "comhwal-cbt-v8";
 const PRECACHE_URLS = [
   "./",
   "./index.html",
