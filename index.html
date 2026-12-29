@@ -1125,6 +1125,7 @@ EXAM_BANK["topic-2027-50"] = [{"n":1,"subj":1,"q":"다음 중 Windows 11의 [설
   const LS_BM_KEY = "cbt_bookmarks_v1";
   const LS_PRAC_KEY = "cbt_practice_v1";
   const LS_PRAC_TS_KEY = "cbt_practice_ts_v1";
+  const LS_EXAM_LATEST_KEY = "cbt_exam_latest_v1";
   const LS_CONCEPT_KEY = "cbt_concepts_v1";
 
   function loadJson(key, fallback) {
@@ -1142,7 +1143,9 @@ EXAM_BANK["topic-2027-50"] = [{"n":1,"subj":1,"q":"다음 중 Windows 11의 [설
   // Persistent state
   let bookmarks = loadJson(LS_BM_KEY, {});       // { "2027-12-1": true }
   let practiceAns = loadJson(LS_PRAC_KEY, {});
-  let practiceAnsTs = loadJson(LS_PRAC_TS_KEY, {});   // { "2027-12-1": 0..3 }
+  let practiceAnsTs = loadJson(LS_PRAC_TS_KEY, {});
+  let examLatest = loadJson(LS_EXAM_LATEST_KEY, {});
+  let pUnlockedKey = null;   // { "2027-12-1": 0..3 }
   let conceptDone = loadJson(LS_CONCEPT_KEY, {}); // { "c1-1": true }
 
   // Build flat 420-question index
@@ -1162,41 +1165,50 @@ EXAM_BANK["topic-2027-50"] = [{"n":1,"subj":1,"q":"다음 중 Windows 11의 [설
   });
   const ALL_Q_MAP = Object.fromEntries(ALL_QUESTIONS.map(q => [q.key, q]));
 
+  function applyExamRecordToLatest(rec, targetMap = examLatest) {
+    if (!rec || rec.isRetry || !Array.isArray(rec.answers)) return;
+    const recTs = Date.parse(rec.submittedAt || "") || 0;
+    const retriedOk = new Set(
+      Array.isArray(rec.retriedCorrect)
+        ? rec.retriedCorrect.map(Number)
+        : Object.keys(rec.retriedCorrect || {}).filter(k => rec.retriedCorrect[k] === true).map(Number)
+    );
+    const retriedAtMap = (rec.retriedAtMap && typeof rec.retriedAtMap === "object") ? rec.retriedAtMap : {};
+    const bankArr = EXAM_BANK[rec.session] || [];
+    rec.answers.forEach((ans, idx) => {
+      const q = bankArr[idx];
+      if (!q) return;
+      const k = `${rec.session}-${idx + 1}`;
+      if (retriedOk.has(idx)) {
+        const rTs = Number(retriedAtMap[idx] || recTs);
+        if (!targetMap[k] || rTs >= (targetMap[k].ts || 0)) {
+          targetMap[k] = { answered: true, choice: q.ans, correct: true, source: "exam", unansweredExam: false, ts: rTs };
+        }
+      } else if (ans !== null && ans !== undefined) {
+        if (!targetMap[k] || recTs >= (targetMap[k].ts || 0)) {
+          targetMap[k] = { answered: true, choice: ans, correct: ans === q.ans, source: "exam", unansweredExam: false, ts: recTs };
+        }
+      } else {
+        if (!targetMap[k] || recTs >= (targetMap[k].ts || 0)) {
+          targetMap[k] = { answered: false, choice: null, correct: false, source: "exam", unansweredExam: true, ts: recTs };
+        }
+      }
+    });
+  }
+
   function buildUnifiedRecordMap() {
-    // Chronological merge: replay full mock exams (oldest -> newest), then overlay practiceAns when newer
+    // Chronological merge: persistent examLatest (survives >50 exams) -> examHistory -> practiceAns
     const map = {};
+    if (examLatest && typeof examLatest === "object") {
+      Object.entries(examLatest).forEach(([k, st]) => {
+        if (st && typeof st === "object") {
+          map[k] = { ...st, source: "exam", ts: Number(st.ts || 0) };
+        }
+      });
+    }
     if (Array.isArray(examHistory)) {
       for (let i = examHistory.length - 1; i >= 0; i--) {
-        const rec = examHistory[i];
-        if (!rec || rec.isRetry || !Array.isArray(rec.answers)) continue;
-        const recTs = Date.parse(rec.submittedAt || "") || 0;
-        const retriedOk = new Set(
-          Array.isArray(rec.retriedCorrect)
-            ? rec.retriedCorrect.map(Number)
-            : Object.keys(rec.retriedCorrect || {}).filter(k => rec.retriedCorrect[k] === true).map(Number)
-        );
-        const retriedAtMap = (rec.retriedAtMap && typeof rec.retriedAtMap === "object") ? rec.retriedAtMap : {};
-        const bankArr = EXAM_BANK[rec.session] || [];
-        rec.answers.forEach((ans, idx) => {
-          const q = bankArr[idx];
-          if (!q) return;
-          const k = `${rec.session}-${idx + 1}`;
-          if (retriedOk.has(idx)) {
-            const rTs = Number(retriedAtMap[idx] || recTs);
-            if (!map[k] || rTs >= (map[k].ts || 0)) {
-              map[k] = { answered: true, choice: q.ans, correct: true, source: "exam", unansweredExam: false, ts: rTs };
-            }
-          } else if (ans !== null && ans !== undefined) {
-            if (!map[k] || recTs >= (map[k].ts || 0)) {
-              map[k] = { answered: true, choice: ans, correct: ans === q.ans, source: "exam", unansweredExam: false, ts: recTs };
-            }
-          } else {
-            // Newer mock exam left unanswered -> overrides older state as an exam miss
-            if (!map[k] || recTs >= (map[k].ts || 0)) {
-              map[k] = { answered: false, choice: null, correct: false, source: "exam", unansweredExam: true, ts: recTs };
-            }
-          }
-        });
+        applyExamRecordToLatest(examHistory[i], map);
       }
     }
     Object.entries(practiceAns).forEach(([k, ans]) => {
@@ -1512,7 +1524,10 @@ EXAM_BANK["topic-2027-50"] = [{"n":1,"subj":1,"q":"다음 중 Windows 11의 [설
 
     const hasAnsweredInPool = pRetrySession
       ? Object.keys(pRetrySession.answers).length > 0
-      : pPool.some(q => practiceAns[q.key] !== undefined && practiceAns[q.key] !== null);
+      : pPool.some(q => {
+          const st = unifiedMap[q.key];
+          return !!(st && (st.answered || st.unansweredExam));
+        });
     pRetryPoolBtn.classList.toggle("hidden", !hasAnsweredInPool);
     pFocusRetryPoolBtn.classList.toggle("hidden", !hasAnsweredInPool);
 
@@ -1526,10 +1541,9 @@ EXAM_BANK["topic-2027-50"] = [{"n":1,"subj":1,"q":"다음 중 Windows 11의 [설
     pExamBadge.textContent = item.sessionShort;
     pNumBadge.textContent = `${item.n}번`;
     const isWin10Legacy = !item.session.startsWith("2027-") && item.session !== "topic-2027-50" && /Windows\s*10/i.test(item.q);
-    const uState = (!pRetrySession && (practiceAns[item.key] === undefined || practiceAns[item.key] === null))
-      ? buildUnifiedRecordMap()[item.key]
-      : null;
-    const examMissBadge = (uState && uState.source === "exam" && (uState.unansweredExam || !uState.correct))
+    const uState = !pRetrySession ? unifiedMap[item.key] : null;
+    const isExamMiss = !!(uState && uState.source === "exam" && (uState.unansweredExam || !uState.correct));
+    const examMissBadge = isExamMiss
       ? ` <span class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-bold" style="background: color-mix(in srgb, var(--error) 14%, var(--background)); color: var(--error);">${uState.unansweredExam ? "모의고사 미응답" : "모의고사 오답"}</span>`
       : "";
     pSubjLabel.innerHTML = (isWin10Legacy
@@ -1544,7 +1558,11 @@ EXAM_BANK["topic-2027-50"] = [{"n":1,"subj":1,"q":"다음 중 Windows 11의 [설
 
     renderExhibitInto(pExhibit, item.exhibit);
 
-    const chosen = pRetrySession ? pRetrySession.answers[item.key] : practiceAns[item.key];
+    const chosen = pRetrySession
+      ? pRetrySession.answers[item.key]
+      : (pUnlockedKey === item.key || isExamMiss
+          ? undefined
+          : (uState && uState.answered ? uState.choice : undefined));
     const hasAns = chosen !== undefined && chosen !== null;
     const nums = ["①", "②", "③", "④"];
 
@@ -1574,6 +1592,7 @@ EXAM_BANK["topic-2027-50"] = [{"n":1,"subj":1,"q":"다음 중 Windows 11의 [설
         btn.style.backgroundColor = "var(--background)";
         btn.addEventListener("click", () => {
           if (pRetrySession) pRetrySession.answers[item.key] = i;
+          pUnlockedKey = null;
           practiceAns[item.key] = i;
           practiceAnsTs[item.key] = Date.now();
           saveJson(LS_PRAC_KEY, practiceAns);
@@ -1671,8 +1690,12 @@ EXAM_BANK["topic-2027-50"] = [{"n":1,"subj":1,"q":"다음 중 Windows 11의 [설
     groups.forEach(g => {
       const meta = EXAM_META[g.session] || { title: g.session, short: g.session };
       const solvedCount = g.entries.filter(({ item }) => {
-        const c = pRetrySession ? pRetrySession.answers[item.key] : practiceAns[item.key];
-        return c !== undefined && c !== null;
+        if (pRetrySession) {
+          const c = pRetrySession.answers[item.key];
+          return c !== undefined && c !== null;
+        }
+        const st = unifiedMap[item.key];
+        return !!(st && st.answered);
       }).length;
       const isCurGroup = g.session === curSession;
 
@@ -1693,14 +1716,18 @@ EXAM_BANK["topic-2027-50"] = [{"n":1,"subj":1,"q":"다음 중 Windows 11의 [설
       g.entries.forEach(({ item, idx }) => {
         const btn = document.createElement("button");
         btn.type = "button";
-        const c = pRetrySession ? pRetrySession.answers[item.key] : practiceAns[item.key];
-        const hasAns = c !== undefined && c !== null;
+        const st = !pRetrySession ? unifiedMap[item.key] : null;
+        const c = pRetrySession ? pRetrySession.answers[item.key] : (st && st.answered ? st.choice : undefined);
+        const hasAns = pRetrySession
+          ? (c !== undefined && c !== null)
+          : !!(st && (st.answered || st.unansweredExam));
+        const isCorrectState = pRetrySession ? (c === item.ans) : !!(st && st.answered && st.correct);
         const isBm = !!bookmarks[item.key];
         const isCur = idx === pIdx;
 
         btn.className = "relative h-8 rounded text-xs font-mono tabular-nums font-semibold border transition-all cursor-pointer flex items-center justify-center whitespace-nowrap";
         if (hasAns) {
-          const ok = c === item.ans;
+          const ok = isCorrectState;
           btn.style.borderColor = ok ? "var(--success)" : "var(--error)";
           btn.style.backgroundColor = ok
             ? "color-mix(in srgb, var(--success) 16%, var(--background))"
@@ -1755,12 +1782,16 @@ EXAM_BANK["topic-2027-50"] = [{"n":1,"subj":1,"q":"다음 중 Windows 11의 [설
   });
   pRetryOneBtn.addEventListener("click", () => {
     if (pPool.length === 0) return;
+    const k = pPool[pIdx].key;
     if (pRetrySession) {
-      delete pRetrySession.answers[pPool[pIdx].key];
+      delete pRetrySession.answers[k];
       renderPractice();
     } else {
-      delete practiceAns[pPool[pIdx].key];
+      delete practiceAns[k];
+      delete practiceAnsTs[k];
+      pUnlockedKey = k;
       saveJson(LS_PRAC_KEY, practiceAns);
+      saveJson(LS_PRAC_TS_KEY, practiceAnsTs);
       renderPractice();
     }
   });
@@ -1883,6 +1914,10 @@ EXAM_BANK["topic-2027-50"] = [{"n":1,"subj":1,"q":"다음 중 Windows 11의 [설
   const LS_EXAM_HISTORY_KEY = "cbt_exam_history_v1";
   let examHistory = loadJson(LS_EXAM_HISTORY_KEY, []);
   if (!Array.isArray(examHistory)) examHistory = [];
+  if (Object.keys(examLatest).length === 0 && examHistory.length > 0) {
+    for (let i = examHistory.length - 1; i >= 0; i--) applyExamRecordToLatest(examHistory[i], examLatest);
+    saveJson(LS_EXAM_LATEST_KEY, examLatest);
+  }
   let selectedHistoryId = null;
 
   let currentExamSession = document.getElementById("examSessionSelect").value || "2026-s01";
@@ -2248,8 +2283,11 @@ EXAM_BANK["topic-2027-50"] = [{"n":1,"subj":1,"q":"다음 중 Windows 11의 [설
         retryCorrectIdxs.forEach(i => {
           activeRec.retriedCorrect[i] = true;
           activeRec.retriedAtMap[i] = nowMs;
+          const k = qKeyForExam(i);
+          examLatest[k] = { answered: true, choice: list[i].ans, correct: true, source: "exam", unansweredExam: false, ts: nowMs };
         });
         saveJson(LS_EXAM_HISTORY_KEY, examHistory);
+        saveJson(LS_EXAM_LATEST_KEY, examLatest);
       }
       // Update practiceAns + timestamp for re-answered items while keeping original examAnswers intact
       let updatedPractice = false;
@@ -2305,6 +2343,8 @@ EXAM_BANK["topic-2027-50"] = [{"n":1,"subj":1,"q":"다음 중 Windows 11의 [설
       passed: scored.passed
     };
     examHistory.unshift(rec);
+    applyExamRecordToLatest(rec, examLatest);
+    saveJson(LS_EXAM_LATEST_KEY, examLatest);
     if (examHistory.length > 50) examHistory = examHistory.slice(0, 50);
     selectedHistoryId = rec.id;
     saveJson(LS_EXAM_HISTORY_KEY, examHistory);
@@ -3019,7 +3059,7 @@ EXAM_BANK["topic-2027-50"] = [{"n":1,"subj":1,"q":"다음 중 Windows 11의 [설
   }
 
   openSyncBtn.addEventListener("click", () => {
-    const payload = { v: 2, bm: bookmarks, pr: practiceAns, co: conceptDone, pl: planState, eh: examHistory };
+    const payload = { v: 3, bm: bookmarks, pr: practiceAns, pt: practiceAnsTs, el: examLatest, co: conceptDone, pl: planState, eh: examHistory };
     exportCodeBox.value = encodeSyncData(payload);
     copySyncMsg.classList.add("hidden");
     importSyncMsg.classList.add("hidden");
@@ -3047,11 +3087,14 @@ EXAM_BANK["topic-2027-50"] = [{"n":1,"subj":1,"q":"다음 중 Windows 11의 [설
       if (!parsed || typeof parsed !== "object") throw new Error("invalid");
       const inBm = parsed.bm || {};
       const inPr = parsed.pr || {};
+      const inPt = (parsed.pt && typeof parsed.pt === "object") ? parsed.pt : {};
+      const inEl = (parsed.el && typeof parsed.el === "object") ? parsed.el : null;
       const inCo = parsed.co || {};
 
       if (mode === "overwrite") {
         bookmarks = { ...inBm };
         practiceAns = { ...inPr };
+        practiceAnsTs = { ...inPt };
         conceptDone = { ...inCo };
         if (parsed.pl && typeof parsed.pl === "object") {
           const d = parsed.pl.date || "";
@@ -3066,9 +3109,21 @@ EXAM_BANK["topic-2027-50"] = [{"n":1,"subj":1,"q":"다음 중 Windows 11의 [설
           examHistory = parsed.eh.slice(0, 50);
           selectedHistoryId = examHistory[0] ? examHistory[0].id : null;
         }
+        examLatest = inEl ? { ...inEl } : {};
+        if (!inEl && Array.isArray(examHistory)) {
+          for (let i = examHistory.length - 1; i >= 0; i--) applyExamRecordToLatest(examHistory[i], examLatest);
+        }
       } else {
         bookmarks = { ...bookmarks, ...inBm };
-        practiceAns = { ...practiceAns, ...inPr };
+        Object.entries(inPr).forEach(([k, ans]) => {
+          if (ans === undefined || ans === null) return;
+          const impTs = Number(inPt[k] || 0);
+          const curTs = Number(practiceAnsTs[k] || 0);
+          if (practiceAns[k] === undefined || practiceAns[k] === null || impTs >= curTs) {
+            practiceAns[k] = ans;
+            if (impTs > 0) practiceAnsTs[k] = impTs;
+          }
+        });
         conceptDone = { ...conceptDone, ...inCo };
         if (parsed.pl && typeof parsed.pl === "object") {
           const d = parsed.pl.date || planState.date || "";
@@ -3079,15 +3134,28 @@ EXAM_BANK["topic-2027-50"] = [{"n":1,"subj":1,"q":"다음 중 Windows 11의 [설
             customDates: { ...(planState.customDates || {}), ...(parsed.pl.customDates || {}) }
           };
         }
+        if (inEl) {
+          Object.entries(inEl).forEach(([k, st]) => {
+            if (!st || typeof st !== "object") return;
+            const impTs = Number(st.ts || 0);
+            const curTs = Number((examLatest[k] && examLatest[k].ts) || 0);
+            if (!examLatest[k] || impTs >= curTs) examLatest[k] = { ...st, ts: impTs };
+          });
+        }
         if (Array.isArray(parsed.eh)) {
           const seenIds = new Set(examHistory.map(h => h.id));
-          parsed.eh.forEach(h => { if (h && h.id && !seenIds.has(h.id)) examHistory.push(h); });
+          const added = [];
+          parsed.eh.forEach(h => { if (h && h.id && !seenIds.has(h.id)) { examHistory.push(h); added.push(h); } });
+          added.sort((a, b) => String(a.submittedAt || "").localeCompare(String(b.submittedAt || "")));
+          added.forEach(h => applyExamRecordToLatest(h, examLatest));
           examHistory.sort((a, b) => String(b.submittedAt || "").localeCompare(String(a.submittedAt || "")));
           if (examHistory.length > 50) examHistory = examHistory.slice(0, 50);
         }
       }
       saveJson(LS_BM_KEY, bookmarks);
       saveJson(LS_PRAC_KEY, practiceAns);
+      saveJson(LS_PRAC_TS_KEY, practiceAnsTs);
+      saveJson(LS_EXAM_LATEST_KEY, examLatest);
       saveJson(LS_CONCEPT_KEY, conceptDone);
       saveJson(LS_PLAN_KEY, planState);
       saveJson(LS_EXAM_HISTORY_KEY, examHistory);
@@ -3339,7 +3407,11 @@ EXAM_BANK["topic-2027-50"] = [{"n":1,"subj":1,"q":"다음 중 Windows 11의 [설
       pStatusVal = preferUnsolved ? "all" : (action.status || "all");
       applyPracticeFilters(false);
       const savedIdx = (savedPrac && savedPrac.key) ? pPool.findIndex(q => q.key === savedPrac.key) : -1;
-      const firstUnsolvedIdx = pPool.findIndex(q => practiceAns[q.key] === undefined || practiceAns[q.key] === null);
+      const uMap = buildUnifiedRecordMap();
+      const firstUnsolvedIdx = pPool.findIndex(q => {
+        const st = uMap[q.key];
+        return !(st && st.answered);
+      });
       pIdx = savedIdx >= 0 ? savedIdx : (preferUnsolved && firstUnsolvedIdx >= 0 ? firstUnsolvedIdx : 0);
       renderPractice();
       switchTab("practice");

@@ -70,7 +70,7 @@ comhwal-1-cbt/
 ├── vendor/
 │   └── tailwind.css    # 로컬 정적 빌드 Tailwind CSS (외부 CDN 의존 제거, 완전 오프라인)
 ├── manifest.json       # PWA 매니페스트
-├── sw.js               # Service Worker v9 (로컬 자산 프리캐시 + 오프라인 폴백)
+├── sw.js               # Service Worker v10 (로컬 자산 프리캐시 + 오프라인 폴백)
 ├── icon-192.png        # PWA 앱 아이콘 (192x192)
 ├── icon-512.png        # PWA 앱 아이콘 (512x512)
 └── README.md           # 프로젝트 안내 문서
