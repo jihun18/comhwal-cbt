@@ -172,6 +172,7 @@
     <!-- ==================== VIEW 0: PRACTICE MODE ==================== -->
     <section id="viewPractice" class="hidden space-y-4">
       <!-- Filter Bar -->
+      <div id="pPlanScope" class="hidden rounded-lg border border-[var(--border)] bg-[var(--card)] p-2 flex items-center justify-between gap-2 text-xs"><span id="pPlanScopeText"></span><button id="pPlanScopeExit" type="button" class="border rounded-md px-2 py-1">전체 문제 보기</button></div>
       <div id="pFilterCard" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 sm:p-4 space-y-2.5 sm:space-y-3">
         <!-- Mobile compact filter header -->
         <div class="flex sm:hidden items-center justify-between gap-2">
@@ -542,6 +543,7 @@
       </div>
 
       <!-- Concept Filters & Search -->
+      <div id="cPlanScope" class="hidden rounded-lg border border-[var(--border)] bg-[var(--card)] p-2 flex items-center justify-between gap-2 text-xs"><span id="cPlanScopeText"></span><button id="cPlanScopeExit" type="button" class="border rounded-md px-2 py-1">전체 개념 보기</button></div>
       <div id="cFilterCard" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-2.5 sm:p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-1.5">
           <button data-csubj="all" class="c-subj-btn px-2.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer touch-manipulation">전 과목</button>
@@ -647,6 +649,17 @@
         </div>
       </div>
 
+      <details id="planSettings" class="shrink-0 rounded-lg border border-[var(--border)] p-2">
+        <summary class="cursor-pointer text-xs font-semibold">공부시간 및 학습 설정</summary>
+        <div class="grid grid-cols-2 gap-2 mt-2 text-xs">
+          <label>평일 (분)<input id="planWeekday" type="number" min="0" max="480" step="10" value="120" class="w-full border rounded-md p-1 bg-[var(--background)] border-[var(--border)]"></label>
+          <label>주말 (분)<input id="planWeekend" type="number" min="0" max="480" step="10" value="180" class="w-full border rounded-md p-1 bg-[var(--background)] border-[var(--border)]"></label>
+          <label>학습 수준<select id="planLevel" class="w-full border rounded-md p-1 bg-[var(--background)] border-[var(--border)]"><option value="beginner">처음 공부</option><option value="basic" selected>기본 지식 있음</option><option value="review">복습 중심</option></select></label>
+          <label>목표<select id="planGoal" class="w-full border rounded-md p-1 bg-[var(--background)] border-[var(--border)]"><option value="quick">빠른 합격</option><option value="safe" selected>안정적인 합격</option><option value="full">전체 범위 학습</option></select></label>
+          <label class="col-span-2">공부하지 못하는 날짜 (선택, YYYY-MM-DD 쉼표 구분)<input id="planExcluded" type="text" placeholder="2027-01-01, 2027-01-02" class="w-full border rounded-md p-1 bg-[var(--background)] border-[var(--border)]"></label>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)] mt-1">설정 변경 후 플랜 생성 버튼을 누르면 반영됩니다. 0분은 휴식일입니다.</p>
+      </details>
       <div id="planProgressWrap" class="hidden space-y-1.5 shrink-0">
         <div class="flex items-center justify-between text-xs font-semibold">
           <span id="planSummaryLabel" class="text-[var(--muted-foreground)]">커리큘럼 진행률</span>
@@ -1120,6 +1133,7 @@ EXAM_BANK["topic-wrong200"] = [{"n":1,"subj":1,"q":"다음 중 컴퓨터에서 �
 EXAM_BANK["topic-order10"] = [{"n":1,"subj":1,"q":"다음 중 인터넷에서 사용하는 표준 주소 체계인 URL(Uniform Resource Locator)의 4가지 구성 요소를 순서대로 옳게 나열한 것은?","opts":["프로토콜, 서버 주소, 포트 번호, 파일 경로","서버 주소, 프로토콜, 포트 번호, 파일 경로","프로토콜, 서버 주소, 파일 경로, 포트 번호","포트 번호, 프로토콜, 서버 주소, 파일 경로"],"ans":0,"exp":"URL의 구성 요소 순서\n프로토콜 → 서버 주소 → 포트 번호 → 파일 경로"},{"n":2,"subj":1,"q":"다음 중 LAN에 연결된 컴퓨터에서 고정 IP 주소로 인터넷에 접속하기 위해 설정해야 할 인터넷 프로 토콜(TCP/IP) 항목으로 옳지 않은 것은?","opts":["게이트웨이 주소","서브넷 마스크","IP 주소","DHCP 서버 주소"],"ans":3,"exp":"TCP/IP의 구성 요소\n• IP 주소\n• 서브넷 접두사 길이\n• 서브넷 마스크\n• 게이트웨이\n• DNS 서버 주소"},{"n":3,"subj":1,"q":"다음 중 컴퓨터 통신에서 사용하는 프록시(Proxy) 서버의 기능으로 옳은 것은?","opts":["네트워크 병목현상 해결 기능","FTP 프로토콜 연결 해제 기능","방화벽 기능과 캐시 기능","내부 불법 해킹 차단 기능"],"ans":2,"exp":"프록시 서버의 기능\n• 방화벽 기능\n• 캐시 기능"},{"n":4,"subj":3,"q":"다음 중 데이터베이스 설계 순서로 옳은 것은? ㉠ 요구 조건 분석 ㉡ 물리적 설계 ㉢ 개념적 설계 ㉣ 구현 ㉤ 논리적 설계","opts":["㉢ → ㉠ → ㉤ → ㉣ → ㉡","㉠ → ㉢ → ㉤ → ㉡ → ㉣","㉢ → ㉤ → ㉡ → ㉠ → ㉣","㉠ → ㉤ → ㉢ → ㉡ → ㉣"],"ans":1,"exp":"데이터베이스 설계 순서\n요구 조건 분석 → 개념적 설계 → 논리적 설계 → 물리적 설계 → 구현"},{"n":5,"subj":1,"q":"다음 중 시스템의 정보 보안을 위한 기본 충족 요건에 해당하지 않는 것은?","opts":["무결성","기밀성","확장성","부인 방지"],"ans":2,"exp":"정보 보안의 충족 요건\n• 기밀성(Confidentiality)\n• 무결성(Integrity)\n• 가용성(Availability)\n• 인증(Authentication)\n• 부인 방지(Non Repudiation)"},{"n":6,"subj":1,"q":"다음 중 컴퓨터의 CMOS에서 설정할 수 있는 항목으로 옳지 않은 것은?","opts":["시스템 날짜와 시간","칩셋 설정","부팅 순서","Windows 로그인 암호 변경"],"ans":3,"exp":"CMOS에서 설정 가능한 항목\n• 시스템의 날짜와 시간\n• 전원 관리\n• 하드디스크 타입(Type)\n• PnP\n• 부팅 순서\n• 시스템 암호\n• 칩셋\n• Anti-Virus 기능"},{"n":7,"subj":3,"q":"다음 중 테이블에서 내보내기가 가능한 파일 형식에 해당하지 않는 것은?","opts":["엑셀(Excel) 파일","ODBC 데이터베이스","HTML 문서","Outlook"],"ans":3,"exp":"테이블에서 내보내기가 가능한 파일 형식\nExcel, Access, 텍스트, XML, ODBC 데이터베이스, HTML, dBASE, Sharepoint, Word RTF,\nPDF/XPS, Word 병합"},{"n":8,"subj":1,"q":"다음 중 mp3 파일의 크기를 결정하는 요소에 해당하지 않는 것은?","opts":["재생 방식(Mono, Stereo)","샘플 크기(Bit)","프레임 너비(Pixel)","표본 추출률(Hz)"],"ans":2,"exp":"오디오 데이터 파일 크기 결정 요소\n• 표본 추출률(Hz)\n• 샘플 크기(Bit)\n• 시간(Time)\n• 재생 방식(Mono=1, Stereo=2)"},{"n":9,"subj":3,"q":"다음 중 기본키(Primary Key)로 설정할 수 없는 데이터 형식은 무엇인가?","opts":["일련 번호","Yes/No","하이퍼링크","첨부 파일"],"ans":3,"exp":"기본키로 설정할 수 없는 데이터 형식\nOLE 개체, 첨부 파일, 계산"},{"n":10,"subj":1,"q":"다음 중 특정 폼을 [내보내기를 통해 다른 형식으로 바꾸어 저장하려고 할 때 지정할 수 없는 형식은]?","opts":["HTML","텍스트","Excel","JPEG"],"ans":3,"exp":"폼에서 내보내기가 가능한 파일 형식\nAccess, Excel, 텍스트, XML, HTML, Word RTF, PDF/XPS"}];
 EXAM_BANK["topic-2027-50"] = [{"n":1,"subj":1,"q":"다음 중 Windows 11의 [설정] 앱 메뉴 구성과 기능에 대한 설명으로 옳지 않은 것은?","opts":["Windows 11에서는 [제어판]이 완전히 삭제되어 기존 제어판 항목에 전혀 접근할 수 없다.","[시스템] 메뉴에서 디스플레이, 소리, 알림, 저장소, 멀티태스킹, 복구 등을 설정할 수 있다.","[개인 설정] 메뉴에서 배경, 색, 테마, 잠금 화면, 작업 표시줄 동작을 조정할 수 있다.","[개인 정보 및 보안] 메뉴에서 Windows 보안, 장치 암호화, 앱 권한을 관리할 수 있다."],"ans":0,"exp":"[2027 출제기준: 1-1. Windows 11 설정·시스템 관리] Windows 11은 [설정] 앱 중심으로 통합되었지만, 고급 네트워크·장치·프로그램 관리 등 일부 기존 기능을 위해 [제어판]도 함께 제공됩니다. 따라서 ①이 옳지 않습니다."},{"n":2,"subj":1,"q":"다음 중 Windows 11의 작업 표시줄(Taskbar) 특징으로 옳지 않은 것은?","opts":["기본적으로 시작 단추와 고정된 앱 아이콘이 화면 하단 중앙에 정렬되어 표시된다.","[설정] → [개인 설정] → [작업 표시줄] → [작업 표시줄 동작]에서 정렬을 '왼쪽'으로 바꿀 수 있다.","기본 설정만으로 작업 표시줄을 마우스로 끌어 화면의 왼쪽이나 위쪽 가장자리로 자유롭게 이동할 수 있다.","작업 표시줄의 빠른 설정(네트워크·소리·배터리 아이콘 영역)을 클릭하면 Wi-Fi, 밝기, 볼륨 등을 빠르게 제어할 수 있다."],"ans":2,"exp":"[2027 출제기준: 1-1. Windows 11 작업 표시줄] Windows 11의 작업 표시줄은 기본 설정에서 화면 하단에만 고정되며, Windows 10처럼 드래그로 상단·좌우 이동을 공식 지원하지 않습니다. 따라서 ③이 옳지 않습니다."},{"n":3,"subj":1,"q":"다음 중 Windows 11의 [시작] 메뉴 구성과 사용 방법에 대한 설명으로 옳은 것은?","opts":["기존 라이브 타일(Live Tiles) 영역이 기본 배치되어 실시간 위젯 정보를 표시한다.","상단 검색 창, 고정된 앱 영역, 최근 파일·설치 앱을 보여주는 '맞춤' 영역으로 구성된다.","시작 메뉴에 고정된 앱은 순서를 변경하거나 폴더로 묶어 정리할 수 없다.","전원 버튼은 시작 메뉴에서 제거되어 빠른 링크 메뉴([Win]+[X])로만 시스템을 종료할 수 있다."],"ans":1,"exp":"[2027 출제기준: 1-1. Windows 11 시작 메뉴] Windows 11 시작 메뉴는 라이브 타일이 사라지고 검색, 고정된 앱(폴더 묶기 가능), 맞춤(최근 항목), 우측 하단 전원 버튼 구조로 개편되었습니다. 따라서 ②가 옳습니다."},{"n":4,"subj":1,"q":"다음 중 Windows 11의 '스냅 레이아웃(Snap Layouts)' 기능에 대한 설명으로 옳지 않은 것은?","opts":["창 우측 상단의 최대화 단추 위에 마우스 포인터를 올리면 화면 분할 레이아웃 선택 창이 나타난다.","스냅으로 배치한 창 묶음은 작업 표시줄에서 스냅 그룹으로 다시 불러올 수 없다.","바로 가기 키 [Win]+[Z]를 눌러 현재 활성 창의 스냅 레이아웃 메뉴를 열 수 있다.","화면 해상도나 크기에 따라 2분할, 3분할, 4분할 등 다양한 배치 레이아웃을 제공한다."],"ans":1,"exp":"[2027 출제기준: 1-1. Windows 11 멀티태스킹] Windows 11은 스냅으로 배치한 창들을 '스냅 그룹(Snap Groups)'으로 기억해 작업 표시줄 아이콘에 마우스를 올리면 묶음 전체를 한 번에 복원할 수 있습니다. 따라서 ②가 옳지 않습니다."},{"n":5,"subj":1,"q":"다음 중 Windows 11의 '가상 데스크톱(Virtual Desktop)' 기능에 대한 설명으로 옳은 것은?","opts":["[Win]+[Ctrl]+[D]를 누르면 현재 가상 데스크톱이 즉시 삭제된다.","가상 데스크톱을 닫으면 그 안에서 실행 중이던 모든 앱이 강제 종료된다.","가상 데스크톱마다 서로 다른 배경 화면과 이름을 지정하여 작업 목적별로 구분할 수 있다.","가상 데스크톱은 작업 표시줄의 [작업 보기]에서만 전환 가능하며 키보드 단축키는 지원하지 않는다."],"ans":2,"exp":"[2027 출제기준: 1-1. Windows 11 멀티태스킹] Windows 11에서는 가상 데스크톱별 이름·배경 화면을 다르게 지정할 수 있습니다. [Win]+[Ctrl]+[D]는 새 데스크톱 추가([Win]+[Ctrl]+[F4]가 닫기), 닫을 때 실행 중 앱은 이전 데스크톱으로 이동하며 [Win]+[Ctrl]+[←/→]로 전환합니다. 따라서 ③이 옳습니다."},{"n":6,"subj":1,"q":"다음 중 Windows 11 '파일 탐색기(File Explorer)'의 변화된 특징으로 옳지 않은 것은?","opts":["웹 브라우저처럼 하나의 파일 탐색기 창 안에서 여러 폴더를 탭(Tab)으로 열어 전환할 수 있다.","리본 메뉴 대신 자주 쓰는 잘라내기·복사·이름 바꾸기·삭제 등을 아이콘으로 배치한 간소화 명령 모음을 제공한다.","오른쪽 클릭 상황별 메뉴가 간소화되었으며, 기존 전체 메뉴는 [더 많은 옵션 표시]([Shift]+[F10])로 열 수 있다.","파일 탐색기 탭 추가 단축키는 [Ctrl]+[W]이고, 현재 탭 닫기 단축키는 [Ctrl]+[T]이다."],"ans":3,"exp":"[2027 출제기준: 1-1. Windows 11 파일 탐색기] 파일 탐색기에서 새 탭 열기는 [Ctrl]+[T], 현재 탭 닫기는 [Ctrl]+[W]입니다. ④는 두 단축키가 반대로 설명되어 옳지 않습니다."},{"n":7,"subj":1,"q":"다음 중 Windows 11의 'Windows Hello' 인증 기능에 대한 설명으로 옳지 않은 것은?","opts":["지문 인식, 얼굴 인식, PIN 번호 등을 이용해 비밀번호보다 안전하고 빠르게 로그인할 수 있다.","Windows Hello PIN은 해당 장치에만 연결되어 저장되므로 원격 서버 유출 위험을 줄여 준다.","생체 인식 장치가 없는 PC에서는 PIN 번호를 포함해 Windows Hello의 모든 기능을 사용할 수 없다.","[설정] → [계정] → [로그인 옵션]에서 Windows Hello 방식을 설정하거나 변경할 수 있다."],"ans":2,"exp":"[2027 출제기준: 1-1. Windows 11 계정·보안] 지문·안면 인식 하드웨어가 없더라도 Windows Hello PIN은 대부분의 PC에서 사용할 수 있습니다. 따라서 ③이 옳지 않습니다."},{"n":8,"subj":1,"q":"다음 중 Windows 11의 드라이브 암호화 기능인 'BitLocker' 및 '장치 암호화'에 대한 설명으로 옳은 것은?","opts":["암호화를 설정하면 복구 키가 생성되지 않으므로 암호 분실 시 별도 복구 수단이 없다.","외장 USB 드라이브에는 BitLocker To Go를 적용할 수 없다.","장치 암호화는 인터넷에 연결된 동안에만 파일이 보호되며 오프라인 상태에서는 해제된다.","저장 장치의 데이터를 암호화하여 분실·도난 시 권한 없는 사용자의 무단 접근을 방지한다."],"ans":3,"exp":"[2027 출제기준: 1-1. Windows 11 보안·암호화] BitLocker/장치 암호화는 드라이브 전체를 암호화해 분실·도난 시 데이터를 보호하며, 복구 키(Microsoft 계정·파일·인쇄 보관)를 제공하고 이동식 드라이브는 BitLocker To Go를 지원합니다. 따라서 ④가 옳습니다."},{"n":9,"subj":1,"q":"다음 중 Windows 11의 [Windows 보안] 앱에서 제공하는 '제어된 폴더 액세스(Controlled Folder Access)' 기능의 주된 목적은?","opts":["신뢰할 수 없는 앱이 문서·사진 등 보호된 폴더의 파일을 무단 변경·암호화하는 랜섬웨어 공격을 차단한다.","임시 파일과 휴지통을 설정 주기에 따라 자동으로 비워 디스크 여유 공간을 확보한다.","네트워크 드라이브의 공유 폴더에 대한 대역폭 우선순위를 높여 전송 속도를 개선한다.","삭제된 파일을 휴지통을 거치지 않고 즉시 영구 삭제해 기밀 문서 유출을 방지한다."],"ans":0,"exp":"[2027 출제기준: 1-1. Windows 11 보안] 제어된 폴더 액세스는 [Windows 보안] → [바이러스 및 위협 방지] → [랜섬웨어 방지] 기능으로, 허가되지 않은 앱이 보호 폴더의 파일을 수정·암호화하지 못하게 막습니다. 따라서 ①이 옳습니다."},{"n":10,"subj":1,"q":"다음 중 Windows 11의 [Windows 업데이트] 기능에 대한 설명으로 옳지 않은 것은?","opts":["보안 업데이트는 자동으로 다운로드될 수 없으며 사용자가 매번 웹사이트에서 수동으로 받아 설치해야 한다.","'사용 시간'을 설정하면 주로 PC를 사용하는 시간대에는 업데이트를 위한 자동 다시 시작을 피할 수 있다.","일정 기간(예: 1주일 단위) 동안 업데이트 설치를 일시 중지할 수 있다.","[업데이트 기록]에서 최근에 설치된 품질 업데이트·드라이버 업데이트 내역을 확인하고 일부 업데이트를 제거할 수 있다."],"ans":0,"exp":"[2027 출제기준: 1-1. Windows 11 업데이트] Windows 11의 [Windows 업데이트]는 보안·품질 업데이트를 자동으로 확인·다운로드·설치하며, 사용 시간 지정 및 일시 중지를 지원합니다. 따라서 ①이 옳지 않습니다."},{"n":11,"subj":1,"q":"다음 중 Windows 11의 [설정] → [시스템] → [복구]에서 수행할 수 있는 작업으로 옳지 않은 것은?","opts":["'이 PC 초기화'에서 개인 파일을 유지한 채 Windows를 다시 설치하거나 모든 항목을 제거할 수 있다.","'이 PC 초기화'에서 '내 파일 유지'를 선택하면 사용자가 직접 설치한 모든 데스크톱 응용 프로그램도 그대로 유지된다.","'고급 시작'을 통해 안전 모드 진입, 시동 복구, UEFI 펌웨어 설정 등 복구 환경(WinRE)으로 재부팅할 수 있다.","업그레이드 직후 일정 기간(기본 10일 이내)에는 '돌아가기' 기능으로 이전 버전 Windows로 복귀할 수 있다."],"ans":1,"exp":"[2027 출제기준: 1-1. Windows 11 복구] '이 PC 초기화 → 내 파일 유지'를 실행해도 개인 문서·사진은 유지되지만, 사용자가 따로 설치한 앱과 시스템 설정은 제거됩니다. 따라서 ②가 옳지 않습니다."},{"n":12,"subj":1,"q":"다음 중 Windows 11의 [설정] → [시스템] → [저장소]의 '저장소 센스(Storage Sense)'에 대한 설명으로 옳은 것은?","opts":["SSD의 수명을 늘리기 위해 매일 전체 섹터를 강제 조각 모음하는 전용 기능이다.","디스크 공간이 부족할 때만 작동하며 예약 주기나 휴지통 보관 기간은 설정할 수 없다.","임시 파일, 휴지통 항목, 로컬 클라우드 사본 등을 설정 주기에 따라 자동 정리해 디스크 공간을 확보한다.","시스템 복원 지점을 자동 생성해 악성 코드 감염 시 이전 시점으로 되돌리는 기능이다."],"ans":2,"exp":"[2027 출제기준: 1-1. Windows 11 저장소 관리] 저장소 센스는 임시 파일·휴지통·다운로드 폴더 정리 주기와 조건을 지정해 자동으로 저장 공간을 확보하는 기능입니다. 따라서 ③이 옳습니다."},{"n":13,"subj":1,"q":"다음 중 Windows 11의 [설정] → [시스템] → [멀티태스킹]에서 설정할 수 있는 항목이 아닌 것은?","opts":["창 끌기(스냅) 및 스냅 레이아웃 표시 여부","[Alt]+[Tab]을 눌렀을 때 Microsoft Edge 탭을 함께 표시할 개수","제목 표시줄 창 흔들기(선택한 창 외 나머지 창 최소화)","시작 앱의 부팅 시 자동 실행 여부 및 부팅 영향 관리"],"ans":3,"exp":"[2027 출제기준: 1-1. Windows 11 멀티태스킹] 시작 앱의 자동 실행 관리와 부팅 영향 확인은 [설정] → [앱] → [시작 프로그램] 또는 작업 관리자의 [시작 앱] 탭에서 설정합니다. [멀티태스킹]에는 창 끌기(스냅), 제목 표시줄 흔들기, Alt+Tab 탭 표시, 데스크톱 표시 방식이 포함됩니다. 따라서 ④가 옳지 않습니다."},{"n":14,"subj":1,"q":"다음 중 Windows 11의 [접근성] 기능과 설명의 연결이 옳지 않은 것은?","opts":["고정 키(Sticky Keys) : 키를 길게 누르거나 실수로 두 번 눌렀을 때 반복 입력을 무시하는 기능","내레이터(Narrator) : 화면의 텍스트와 이벤트를 음성으로 읽어 주는 화면 읽기 프로그램 ([Win]+[Ctrl]+[Enter])","돋보기(Magnifier) : 화면의 일부 또는 전체를 확대하여 표시 ([Win]+[+])","라이브 캡션(Live Captions) : PC에서 재생되는 오디오의 음성을 실시간 자막으로 표시 ([Win]+[Ctrl]+[L])"],"ans":0,"exp":"[2027 출제기준: 1-1. Windows 11 접근성] 짧은 키 입력이나 반복 입력을 무시하는 기능은 '필터 키(Filter Keys)'이며, '고정 키(Sticky Keys)'는 [Shift], [Ctrl], [Alt] 같은 보조 키를 한 키씩 차례로 눌러 단축키를 입력하게 돕는 기능입니다. 따라서 ①이 옳지 않습니다."},{"n":15,"subj":1,"q":"다음 중 Windows 11에서의 태블릿 사용 환경에 대한 설명으로 가장 옳은 것은?","opts":["수동 '태블릿 모드' 켜기/끄기 토글이 [알림 센터]에 유지되어 직접 전환해야만 터치 UI가 적용된다.","수동 태블릿 모드 토글이 제거되었으며, 2-in-1 기기에서 키보드를 분리하거나 접으면 자동으로 터치 친화적 간격·레이아웃으로 전환된다.","터치스크린 기기에서는 작업 표시줄 아이콘 간격이 자동으로 좁아지고 화면 키보드가 비활성화된다.","태블릿 상태로 전환되면 외장 마우스와 블루투스 키보드는 연결해도 동작하지 않는다."],"ans":1,"exp":"[2027 출제기준: 1-1. Windows 11 UI/태블릿 환경] Windows 11은 별도의 수동 '태블릿 모드' 설정을 없애고, 키보드 분리 등 하드웨어 상태에 따라 작업 표시줄·아이콘 간격과 터치 제스처를 자동 전환하며 키보드·마우스도 함께 쓸 수 있습니다. 따라서 ②가 옳습니다."},{"n":16,"subj":1,"q":"다음 중 Windows 11의 '방해 금지(Do Not Disturb)' 및 '포커스(Focus)' 기능에 대한 설명으로 옳은 것은?","opts":["방해 금지 모드가 켜져 있으면 네트워크 연결과 백그라운드 동기화가 자동으로 차단된다.","포커스 세션은 시계 앱과 연동되지 않으며 작업 표시줄의 배지 표시를 숨길 수 없다.","방해 금지 모드는 예약 시간 규칙을 설정할 수 없고 수동으로만 켜고 끌 수 있다.","방해 금지 모드를 켜면 알림 배너가 화면에 뜨지 않고 알림 센터에 보관되며, 우선순위 알림 예외와 자동 규칙을 지정할 수 있다."],"ans":3,"exp":"[2027 출제기준: 1-1. Windows 11 알림·생산성] Windows 11의 방해 금지 모드는 알림 배너를 숨겨 알림 센터에 모아 두고, 자동 켜기 규칙(전체 화면·시간대)과 우선순위 앱 예외를 설정할 수 있으며 포커스 세션은 시계 앱 타이머와 연동됩니다. 따라서 ④가 옳습니다."},{"n":17,"subj":1,"q":"다음 중 Windows 11의 '클립보드 기록(Clipboard History)' 기능에 대한 설명으로 옳지 않은 것은?","opts":["[Win]+[V] 단축키로 클립보드 기록 창을 열어 이전에 복사한 여러 텍스트·이미지 항목을 선택해 붙여넣을 수 있다.","자주 사용하는 항목을 '고정(Pin)'해 두면 PC를 다시 시작해도 해당 항목이 유지된다.","클립보드 기록 기능을 켜도 항상 가장 마지막에 복사한 1개의 항목만 저장되며 이전 항목은 복원할 수 없다.","클립보드 기록 기능을 켜면 Microsoft 계정을 통해 다른 Windows 장치와 복사 항목을 동기화할 수 있다."],"ans":2,"exp":"[2027 출제기준: 1-1. Windows 11 작업 효율] [Win]+[V]로 클립보드 기록을 활성화하면 최근 복사한 여러 항목을 목록으로 관리하고 고정·동기화할 수 있습니다. 따라서 ③이 옳지 않습니다."},{"n":18,"subj":1,"q":"다음 중 Windows 11의 바로 가기 키와 실행 기능의 연결이 옳지 않은 것은?","opts":["[Win]+[A] : 빠른 설정(Wi-Fi·소리·밝기 등) 패널 열기","[Win]+[X] : 현재 활성 창 최소화 및 바탕 화면 보기","[Win]+[N] : 알림 센터 및 달력 열기","[Win]+[Shift]+[S] : 캡처 도구 화면 영역 캡처 실행"],"ans":1,"exp":"[2027 출제기준: 1-1. Windows 11 단축키] [Win]+[X]는 시작 단추 오른쪽 클릭 메뉴인 '빠른 링크 메뉴'(장치 관리자, 작업 관리자, 터미널, 설정 등)를 여는 단축키입니다. 바탕 화면 보기는 [Win]+[D]입니다. 따라서 ②가 옳지 않습니다."},{"n":19,"subj":1,"q":"다음 중 Windows 11의 '작업 관리자(Task Manager)' 기능에 대한 설명으로 옳지 않은 것은?","opts":["[Ctrl]+[Shift]+[Esc]로 작업 관리자를 바로 실행할 수 있다.","[시작 앱] 탭에서 Windows 부팅 시 자동 실행되는 앱의 사용 여부와 부팅 영향을 관리할 수 있다.","특정 프로세스에 '효율성 모드'를 적용하면 해당 프로세스의 우선순위를 낮추고 전력 효율을 높일 수 있다.","[성능] 탭에서는 CPU 사용률만 확인할 수 있으며 메모리, 디스크, GPU, 네트워크 사용량은 볼 수 없다."],"ans":3,"exp":"[2027 출제기준: 1-1. Windows 11 시스템 관리] Windows 11 작업 관리자의 [성능] 탭에서는 CPU, 메모리, 디스크, Wi-Fi/이더넷, GPU 사용률을 모두 실시간 그래프로 확인할 수 있습니다. 따라서 ④가 옳지 않습니다."},{"n":20,"subj":1,"q":"다음 중 Windows 11의 '사용자 계정 컨트롤(UAC)' 및 계정 유형에 대한 설명으로 옳은 것은?","opts":["UAC는 시스템에 영향을 미치는 변경 사항이 발생하기 전에 사용자에게 확인 또는 관리자 권한 승인을 요청하여 악성 코드의 무단 변경을 방지한다.","표준 사용자 계정은 관리자 승인 없이도 시스템 폴더의 핵심 설정과 다른 계정의 보안 정책을 변경할 수 있다.","Microsoft 계정으로 로그인하면 로컬 저장소 사용이 차단되고 OneDrive 클라우드에서만 파일을 저장해야 한다.","Windows 11에서는 보안을 위해 한 PC에 하나의 관리자 계정만 생성할 수 있다."],"ans":0,"exp":"[2027 출제기준: 1-1. Windows 11 계정·보안] UAC(사용자 계정 컨트롤)는 시스템 설정 변경·프로그램 설치 시 관리자 권한 승인을 요구해 무단 변경을 막는 핵심 보안 기능입니다. 따라서 ①이 옳습니다."},{"n":21,"subj":1,"q":"다음 중 인공지능(AI), 머신러닝(Machine Learning), 딥러닝(Deep Learning)의 관계에 대한 설명으로 가장 옳은 것은?","opts":["딥러닝이 가장 넓은 개념이며, 그 안에 머신러닝과 인공지능이 포함된다.","인공지능 안에 머신러닝이 포함되고, 머신러닝 안에 다층 인공신경망 기반의 딥러닝이 포함된다.","머신러닝은 심층 신경망만을 의미하며 회귀나 의사결정나무 같은 통계적 학습 모델은 포함하지 않는다.","딥러닝은 학습 데이터 없이 사람이 모든 조건문을 수동으로 코딩해 추론하는 규칙 기반 방식이다."],"ans":1,"exp":"[2027 출제기준: 1-4. 인공지능 기초] 포함 관계는 인공지능(AI) ⊃ 머신러닝(데이터 기반 학습) ⊃ 딥러닝(심층 인공신경망 기반 표현 학습)입니다. 따라서 ②가 옳습니다."},{"n":22,"subj":1,"q":"다음 중 입력 데이터와 정답 레이블(Label)이 함께 주어진 데이터를 이용해 분류(Classification)나 회귀(Regression) 모델을 학습하는 방식은?","opts":["비지도학습(Unsupervised Learning)","강화학습(Reinforcement Learning)","지도학습(Supervised Learning)","규칙 기반 추론(Rule-based Reasoning)"],"ans":2,"exp":"[2027 출제기준: 1-4. AI 학습 방식] 정답(레이블)이 포함된 데이터로 입력→출력 매핑을 학습해 스팸 분류(분류)나 집값 예측(회귀)을 수행하는 방식은 지도학습입니다. 따라서 ③이 옳습니다."},{"n":23,"subj":1,"q":"다음 중 정답 레이블이 없는 데이터에서 유사한 데이터끼리 묶는 군집화(Clustering)나 차원 축소(Dimensionality Reduction)에 주로 사용되는 학습 방식은?","opts":["비지도학습(Unsupervised Learning)","지도학습(Supervised Learning)","강화학습(Reinforcement Learning)","전이학습(Transfer Learning)"],"ans":0,"exp":"[2027 출제기준: 1-4. AI 학습 방식] 비지도학습은 정답 레이블 없이 데이터의 숨겨진 구조·패턴을 스스로 발견하며, 고객 세분화(군집화: K-Means 등)와 차원 축소(PCA 등)가 대표적입니다. 따라서 ①이 옳습니다."},{"n":24,"subj":1,"q":"다음 중 에이전트(Agent)가 환경(Environment)과 상호작용하며 행동(Action)에 따른 보상(Reward)을 최대화하는 정책(Policy)을 학습하는 방식은?","opts":["선형 회귀(Linear Regression)","군집화(Clustering)","주성분 분석(PCA)","강화학습(Reinforcement Learning)"],"ans":3,"exp":"[2027 출제기준: 1-4. AI 학습 방식] 강화학습은 에이전트가 시행착오를 통해 누적 보상을 최대화하는 행동 전략(정책)을 익히는 방식으로, 게임 AI, 로봇 제어, 자율주행 등에 활용됩니다. 따라서 ④가 옳습니다."},{"n":25,"subj":1,"q":"다음 중 인공신경망(Artificial Neural Network)의 구성 요소에 대한 설명으로 옳지 않은 것은?","opts":["가중치는 모델 학습이 시작되기 전에 한 번 정해지면 학습 도중 절대 변경되지 않는다.","입력층(Input Layer), 하나 이상의 은닉층(Hidden Layer), 출력층(Output Layer)으로 구성된다.","가중치(Weight)는 뉴런 간 연결 강도를 나타내며 학습 과정에서 오차를 줄이는 방향으로 갱신된다.","은닉층이 여러 겹으로 깊게 쌓인 신경망을 심층 신경망(DNN)이라 한다."],"ans":0,"exp":"[2027 출제기준: 1-4. 인공지능·신경망 기초] 인공신경망 학습의 핵심은 손실 함수(오차)를 최소화하도록 가중치와 편향 파라미터를 반복 갱신하는 것입니다. 따라서 ①이 옳지 않습니다."},{"n":26,"subj":1,"q":"다음 중 딥러닝 학습에서 출력 오차를 출력층에서 입력층 방향으로 거꾸로 전달하며 각 가중치의 기울기를 계산해 파라미터를 갱신하는 핵심 알고리즘은?","opts":["데이터 정규화(Normalization)","오차역전파(Backpropagation)","차원 축소(PCA)","데이터 증강(Data Augmentation)"],"ans":1,"exp":"[2027 출제기준: 1-4. 딥러닝 학습 원리] 오차역전파(Backpropagation)는 손실(오차)에 대한 각 가중치의 미분값(기울기)을 역방향으로 전파해 경사하강법으로 가중치를 효율적으로 업데이트하는 알고리즘입니다. 따라서 ②가 옳습니다."},{"n":27,"subj":1,"q":"다음 중 머신러닝 모델이 학습 데이터에는 매우 높은 성능을 보이지만 새로운 평가 데이터에서는 성능이 크게 떨어지는 현상과 그 완화 방법으로 옳은 것은?","opts":["과소적합(Underfitting) — 학습 데이터를 절반 이하로 줄여 모델 복잡도를 높인다.","과적합(Overfitting) — 평가 데이터를 학습 데이터에 그대로 포함해 함께 학습한다.","과적합(Overfitting) — 학습 데이터 확충, 드롭아웃(Dropout), 규제(Regularization), 조기 종료 등을 적용한다.","편향(Bias) — 은닉층 수와 에포크(Epoch)를 무한정 늘려 학습 오차를 0으로 만든다."],"ans":2,"exp":"[2027 출제기준: 1-4. AI 모델 일반화] 과적합(Overfitting)은 모델이 학습 데이터의 잡음까지 외워 일반화 성능이 떨어지는 현상이며, 데이터 증강·규제·드롭아웃·조기 종료 등으로 완화합니다. 평가 데이터를 학습에 섞는 것은 데이터 누수입니다. 따라서 ③이 옳습니다."},{"n":28,"subj":1,"q":"다음 중 머신러닝 모델 개발 시 데이터를 학습(Train)·검증(Validation)·평가(Test) 세트로 분리하는 가장 중요한 이유는?","opts":["학습 데이터 수를 늘려 모델의 파라미터 개수를 자동으로 줄이기 위해서이다.","지도학습 데이터를 비지도학습용 군집 레이블로 변환하기 위해서이다.","데이터의 결측치와 이상치를 자동으로 제거해 전처리 단계를 생략하기 위해서이다.","모델이 보지 못한 새로운 데이터에 대한 일반화 성능을 객관적으로 검증하고 과대평가를 방지하기 위해서이다."],"ans":3,"exp":"[2027 출제기준: 1-4. AI 모델 평가] 학습 데이터로만 평가하면 모델이 데이터를 외운 과적합을 구분할 수 없으므로, 하이퍼파라미터 튜닝용 검증 세트와 최종 성능 확인용 평가 세트를 엄격히 분리해야 합니다. 따라서 ④가 옳습니다."},{"n":29,"subj":1,"q":"다음 중 머신러닝 학습 전 수행하는 '데이터 전처리(Data Preprocessing)' 작업으로 거리가 가장 먼 것은?","opts":["비어 있는 값(결측치)을 평균·중앙값으로 대체하거나 제거한다.","학습이 완료된 모델의 가중치를 서비스 서버에 배포하고 추론 API를 연결한다.","극단적인 오류값(이상치)을 탐지해 정제한다.","서로 단위가 다른 수치 특성의 범위를 맞추기 위해 정규화 또는 표준화를 수행한다."],"ans":1,"exp":"[2027 출제기준: 1-4. AI 데이터 전처리] 데이터 전처리는 결측치·이상치 처리, 스케일링(정규화·표준화), 범주형 인코딩 등 학습 전 데이터 품질을 높이는 단계입니다. 완성 모델의 서버 배포·API 연결은 학습 이후의 운영(배포·추론) 단계입니다. 따라서 ②가 옳지 않습니다."},{"n":30,"subj":1,"q":"다음 중 불균형한 이진 분류(예: 희귀 질병 진단, 사기 거래 탐지) 모델의 성능을 평가할 때 단순 정확도(Accuracy)만 보기 어려운 이유로 가장 적절한 것은?","opts":["전체 데이터의 99%가 정상일 때 모두 정상으로 예측해도 정확도가 99%로 높게 나오므로 정밀도(Precision)·재현율(Recall) 등을 함께 봐야 한다.","정확도는 다중 분류에서만 계산할 수 있고 이진 분류에서는 정의되지 않기 때문이다.","정확도는 지도학습 모델이 아니라 비지도학습 군집화 전용 지표이기 때문이다.","불균형 데이터에서는 혼동 행렬(Confusion Matrix)을 구성할 수 없기 때문이다."],"ans":0,"exp":"[2027 출제기준: 1-4. AI 성능 평가 지표] 클래스 불균형이 큰 경우 다수 클래스만 찍어도 정확도가 높게 착시되므로, 혼동 행렬 기반의 정밀도(Precision), 재현율(Recall), F1-score를 함께 확인해야 합니다. 따라서 ①이 옳습니다."},{"n":31,"subj":1,"q":"다음 중 생성형 AI와 대규모 언어 모델(LLM)에 대한 설명으로 옳지 않은 것은?","opts":["LLM은 방대한 텍스트 데이터를 학습해 문맥에 맞는 문장 생성, 요약, 번역, 코드 작성 등을 수행한다.","트랜스포머(Transformer)의 어텐션(Attention) 메커니즘은 문장 내 단어 간 관계를 효과적으로 파악하는 기반 기술이다.","생성형 AI는 기존 데이터베이스에서 원문을 그대로 검색해 복사 출력만 할 뿐 새로운 텍스트나 이미지를 생성하지 못한다.","토큰(Token)은 언어 모델이 텍스트를 처리할 때 나누는 기본 단위로, 입력·출력 길이 제한(컨텍스트 창)의 기준이 된다."],"ans":2,"exp":"[2027 출제기준: 1-5. 생성형 AI·LLM] 생성형 AI(Generative AI)는 학습한 데이터 분포를 바탕으로 새로운 텍스트·이미지·오디오·코드 콘텐츠를 생성하는 기술입니다. 따라서 ③이 옳지 않습니다."},{"n":32,"subj":1,"q":"다음 중 생성형 AI의 '학습(Training)' 단계와 '추론(Inference)' 단계의 차이에 대한 설명으로 옳은 것은?","opts":["추론 단계에서는 사용자가 질문할 때마다 모델 전체 가중치가 영구적으로 재학습된다.","학습은 대규모 데이터로 모델 파라미터(가중치)를 조정하는 과정이고, 추론은 학습된 모델에 프롬프트를 입력해 응답을 생성하는 과정이다.","학습 단계는 프롬프트 입력만으로 즉시 완료되며, 추론 단계에서만 대규모 GPU 클러스터가 필요하다.","학습과 추론은 모두 레이블이 없는 비지도 데이터만 사용하는 동일한 과정이다."],"ans":1,"exp":"[2027 출제기준: 1-5. 생성형 AI 원리] 학습(Training)은 대량 데이터로 가중치를 최적화하는 단계이며, 추론(Inference)은 완성된 모델에 입력을 넣어 결과를 산출하는 실제 서비스 단계입니다. 따라서 ②가 옳습니다."},{"n":33,"subj":1,"q":"다음 중 생성형 AI로부터 정확하고 원하는 형식의 답변을 얻기 위한 '프롬프트 엔지니어링(Prompt Engineering)' 기법으로 가장 적절하지 않은 것은?","opts":["역할(Persona), 대상 독자, 목적과 배경 맥락을 명확하게 제시한다.","원하는 출력 형식(표, 글머리 기호, JSON, 글자 수 제한 등)을 구체적으로 지정한다.","원하는 입출력 예시를 2~3개 함께 제시하는 퓨샷(Few-shot) 기법을 활용한다.","복잡한 추론 문제일수록 단계별 사고 지시와 제약 조건을 모두 제거하고 모호한 단어만 입력한다."],"ans":3,"exp":"[2027 출제기준: 1-5. 프롬프트 엔지니어링] 명확한 역할·맥락·제약 조건·출력 형식·예시(Few-shot)·단계별 사고(CoT)를 제공할수록 답변 품질이 높아집니다. 모호하게 입력할수록 의도와 다른 답변이나 환각 가능성이 커집니다. 따라서 ④가 옳지 않습니다."},{"n":34,"subj":1,"q":"다음 중 생성형 AI가 사실이 아닌 정보를 그럴듯하게 지어내는 현상과 이를 줄이기 위한 대응 방법으로 옳은 것은?","opts":["과적합(Overfitting) — 온도(Temperature) 파라미터를 최대로 높여 응답의 무작위성을 키운다.","데이터 편향(Bias) — 컨텍스트 창 크기를 최소화해 프롬프트 맥락과 참고 문서를 모두 제거한다.","환각(Hallucination) — 신뢰할 수 있는 외부 문서를 검색해 근거로 삼는 RAG(검색 증강 생성) 활용 및 출처 교차 검증","제로샷(Zero-shot) — 예시 없이 같은 질문만 반복 입력해 모델의 학습 가중치를 실시간 수정한다."],"ans":2,"exp":"[2027 출제기준: 1-5. 생성형 AI 환각·RAG] 환각(Hallucination)은 LLM이 확률적으로 문장을 생성하면서 사실과 다른 내용을 생성하는 현상이며, RAG(Retrieval-Augmented Generation) 적용과 원문 출처 교차 검증이 핵심 대응책입니다. 따라서 ③이 옳습니다."},{"n":35,"subj":1,"q":"다음 중 텍스트뿐만 아니라 이미지, 음성, 동영상 등 여러 형태의 데이터를 함께 이해하고 생성하는 AI 기술을 무엇이라 하는가?","opts":["유니모달 모델(Unimodal Model)","전이학습(Transfer Learning)","강화학습 정책 모델(Policy Model)","멀티모달 AI(Multimodal AI)"],"ans":3,"exp":"[2027 출제기준: 1-5. 생성형 AI·멀티모달] 멀티모달 AI는 텍스트·이미지·오디오·영상 등 다양한 모달리티(양식)를 통합해 입력받고 분석·생성할 수 있는 AI 모델입니다. 따라서 ④가 옳습니다."},{"n":36,"subj":1,"q":"다음 중 업무에서 외부 클라우드 기반 생성형 AI 서비스를 활용할 때 지켜야 할 정보보안 및 개인정보 보호 원칙으로 가장 옳은 것은?","opts":["개인 식별 정보(PII)와 사내 기밀·소스 코드를 제거하거나 가명·익명 처리(비식별화)한 뒤 입력한다.","정확한 요약을 위해 고객의 주민등록번호, 연락처, 회사 내부 기밀 문서를 원본 그대로 입력한다.","외부 클라우드 AI에 입력한 데이터는 로컬 PC 메모리에서만 처리되어 외부 서버로 전송되지 않으므로 보안 검토가 불필요하다.","사내 기밀 문서라도 로그인 계정으로 접속하면 법적 비밀 유지가 자동 보장되므로 별도 비식별화 없이 입력해도 안전하다."],"ans":0,"exp":"[2027 출제기준: 1-5. AI 윤리·개인정보 보호] 외부 생성형 AI에 입력된 내용은 외부 서버로 전송되거나 모델 개선에 활용될 수 있으므로, 개인정보와 기밀 정보는 반드시 제외하거나 비식별화해야 합니다. 따라서 ①이 옳습니다."},{"n":37,"subj":1,"q":"다음 중 AI 시스템에서 발생하는 '알고리즘 편향(Bias)'에 대한 설명으로 옳지 않은 것은?","opts":["AI는 수학적 계산을 수행하므로 어떤 데이터를 학습시켜도 사회적 편향이 절대 발생하지 않는다.","특정 성별·연령·지역 데이터가 과소 또는 과다 대표된 학습 데이터를 사용하면 차별적 판단이 발생할 수 있다.","편향을 줄이기 위해 학습 데이터의 다양성과 대표성을 점검하고 공정성 지표를 평가해야 한다.","채용·대출 심사처럼 영향이 큰 분야에서는 편향 점검과 이의 제기 절차가 특히 중요하다."],"ans":0,"exp":"[2027 출제기준: 1-5. AI 윤리·공정성] AI는 학습 데이터에 내재된 편향을 그대로 학습·증폭할 수 있으므로 데이터 균형 점검과 지속적인 공정성 감사(Audit)가 필수입니다. 따라서 ①이 옳지 않습니다."},{"n":38,"subj":1,"q":"다음 중 생성형 AI 활용 시 저작권 및 지식재산권 준수 태도로 가장 올바른 것은?","opts":["AI가 생성한 이미지나 글은 타인의 저작물과 유사하더라도 저작권 침해 문제가 전혀 발생하지 않는다.","타인의 유료 저작물을 무단 복제해 학습·재배포하는 행위는 법적 분쟁의 소지가 있으며, AI 활용 여부와 출처를 투명하게 확인·표기해야 한다.","AI가 작성한 보고서에 오류가 있어도 책임은 전적으로 AI 프로그램에 있으므로 작성자는 검토할 필요가 없다.","AI 생성물은 원작자가 없으므로 출처를 숨기고 사람의 독자 창작물로 허위 기재하는 것이 권장된다."],"ans":1,"exp":"[2027 출제기준: 1-5. AI 윤리·저작권] 생성형 AI 결과물은 기존 저작물과의 유사성·저작권 침해 가능성을 점검해야 하며, 출처 확인과 AI 활용 투명 고지가 원칙입니다. 따라서 ②가 옳습니다."},{"n":39,"subj":1,"q":"다음 중 AI 의사결정 시스템의 '투명성' 및 '인간 중심(Human-in-the-Loop)' 원칙에 대한 설명으로 옳은 것은?","opts":["AI 모델의 동작 원리는 복잡하므로 사용자에게 AI 사용 사실 자체를 알리지 않는 것이 원칙이다.","의료·법률·인사 분야의 모든 판단은 사람의 개입 없이 AI가 100% 자동 확정해야 한다.","AI가 내린 결론의 근거를 사용자가 이해할 수 있도록 설명 가능성(XAI)을 높이고, 중요 결정에는 사람의 최종 검토와 책임을 유지한다.","AI가 한 번 내린 자동 판정은 일관성 유지를 위해 재심사나 이의 제기를 허용하지 않는다."],"ans":2,"exp":"[2027 출제기준: 1-5. AI 윤리·투명성/XAI] 신뢰할 수 있는 AI는 사용 사실 고지, 설명 가능성(XAI), 그리고 고위험 의사결정에서 사람의 최종 검토·개입과 책임 유지(HITL)를 핵심 원칙으로 합니다. 따라서 ③이 옳습니다."},{"n":40,"subj":1,"q":"다음 중 생성형 AI를 악용하거나 공격하는 보안 위협에 대한 설명으로 옳지 않은 것은?","opts":["딥페이크(Deepfake)는 AI로 인물의 얼굴·음성을 정교하게 합성해 사칭 사기나 허위 정보 유포에 악용될 수 있다.","프롬프트 인젝션은 네트워크 계층(L3) 패킷 필터링 방화벽만으로 원천 차단되므로 입력 검증이나 권한 분리가 불필요하다.","프롬프트 인젝션(Prompt Injection)은 악의적인 지시문을 입력해 AI의 원래 보안 규칙을 우회하거나 민감 정보를 유출시키는 공격이다.","생성형 AI를 이용해 자연스러운 피싱 메일이나 악성 코드 변종을 제작하는 위협이 증가하고 있다."],"ans":1,"exp":"[2027 출제기준: 1-5. AI 정보보안 위협] 프롬프트 인젝션은 정상적인 HTTPS/애플리케이션 입력 경로로 전달되므로 L3 방화벽만으로 막을 수 없으며, 입력 검증·출력 필터링·최소 권한 분리 등 다층 보안이 필요합니다. 따라서 ②가 옳지 않습니다."},{"n":41,"subj":1,"q":"다음 중 사물인터넷(IoT, Internet of Things)의 핵심 구성 요소와 특징에 대한 설명으로 옳지 않은 것은?","opts":["각종 사물에 부착된 센서가 온도·습도·위치 등 환경 데이터를 수집한다.","유·무선 네트워크를 통해 수집된 데이터를 서버나 다른 기기로 전송하여 원격 모니터링·자동 제어를 수행한다.","IoT 기기는 저전력 경량 펌웨어를 사용하므로 기본 비밀번호 변경이나 펌웨어 보안 업데이트를 고려할 필요가 없다.","스마트 홈, 스마트 팩토리, 원격 헬스케어 등 다양한 산업 융합 분야에 활용된다."],"ans":2,"exp":"[2027 출제기준: 1-6. 최신 ICT·사물인터넷(IoT)] IoT 기기는 네트워크에 상시 연결되므로 기본 비밀번호 변경, 암호화 통신, 정기적 펌웨어 업데이트 등 보안 관리가 매우 중요합니다. 따라서 ③이 옳지 않습니다."},{"n":42,"subj":1,"q":"다음 중 데이터가 생성되는 단말기 또는 가까운 네트워크 경계에서 데이터를 즉시 처리하여 지연 시간을 줄이고 네트워크 대역폭 부담을 완화하는 컴퓨팅 기술은?","opts":["엣지 컴퓨팅(Edge Computing)","클라우드 중앙 집중 처리(Centralized Cloud)","그리드 컴퓨팅(Grid Computing)","가상 사설망(VPN)"],"ans":0,"exp":"[2027 출제기준: 1-6. 최신 ICT·엣지 컴퓨팅] 엣지 컴퓨팅은 모든 데이터를 원격 클라우드로 보내지 않고 단말 인근(엣지)에서 실시간 처리하므로 자율주행·스마트 팩토리처럼 초저지연이 필요한 분야에 적합합니다. 따라서 ①이 옳습니다."},{"n":43,"subj":1,"q":"다음 중 클라우드 컴퓨팅 서비스 모델(IaaS, PaaS, SaaS)에 대한 설명으로 옳지 않은 것은?","opts":["IaaS(Infrastructure as a Service) : 가상 서버, 스토리지, 네트워크 등 IT 인프라 자원을 제공한다.","PaaS(Platform as a Service) : 응용 프로그램 개발·배포·실행에 필요한 OS·미들웨어·개발 플랫폼 환경을 제공한다.","SaaS(Software as a Service) : 웹메일, 클라우드 오피스처럼 완성된 소프트웨어를 인터넷으로 바로 이용하게 제공한다.","SaaS 사용자는 서버 하드웨어와 운영체제 커널을 직접 설치하고 유지보수해야 한다."],"ans":3,"exp":"[2027 출제기준: 1-6. 클라우드 컴퓨팅] SaaS는 공급자가 인프라·플랫폼·앱을 모두 관리하며 사용자는 웹/앱으로 소프트웨어만 바로 이용합니다. 따라서 ④가 옳지 않습니다."},{"n":44,"subj":1,"q":"다음 중 하나의 물리적 서버 자원을 논리적으로 분할해 여러 개의 독립된 실행 환경을 구성하는 '가상화(Virtualization)' 및 '컨테이너(Container)' 기술에 대한 설명으로 옳은 것은?","opts":["컨테이너는 앱마다 전체 게스트 OS를 별도로 설치해야 하므로 가상 머신(VM)보다 항상 무겁고 느리다.","하이퍼바이저(Hypervisor)를 이용해 한 대의 물리 서버에서 여러 가상 머신(VM)을 동시에 실행할 수 있다.","가상화 기술을 사용하면 서버 자원 활용률이 반드시 감소하고 배포 속도가 느려진다.","클라우드 컴퓨팅 환경에서는 물리 서버 격리 문제로 가상화 기술을 사용할 수 없다."],"ans":1,"exp":"[2027 출제기준: 1-6. 최신 ICT·가상화/컨테이너] 가상화는 하이퍼바이저로 다수 VM을 구동해 자원 효율을 높이며, 컨테이너(Docker 등)는 호스트 OS 커널을 공유해 VM보다 훨씬 가볍고 빠르게 배포됩니다. 따라서 ②가 옳습니다."},{"n":45,"subj":1,"q":"다음 중 5G(5세대 이동통신)의 3대 핵심 특성으로 올바르게 짝지어진 것은?","opts":["초고속(eMBB) · 초저전력(BLE) · 초근거리(NFC)","초저지연(URLLC) · 단방향 브로드캐스트 · 유선 광전송 전용","초연결(mMTC) · 2.4GHz 단일 대역 · 근거리 메시 전용","초고속(eMBB) · 초저지연(URLLC) · 초연결(mMTC)"],"ans":3,"exp":"[2027 출제기준: 1-6. 최신 ICT·차세대 이동통신] 5G는 초고속(대용량 데이터 전송), 초저지연(자율주행·원격수술 등 실시간 제어), 초연결(대규모 IoT 센서 동시 접속)의 3대 특성을 갖습니다. 따라서 ④가 옳습니다."},{"n":46,"subj":1,"q":"다음 중 근거리 무선 통신 기술에 대한 설명으로 옳지 않은 것은?","opts":["Wi-Fi 6/7(802.11ax/be)은 10cm 이내 초근거리 비접촉 결제 전용으로 설계된 규격이다.","NFC(Near Field Communication) : 10cm 이내 초근거리에서 교통카드 결제·기기 페어링 등에 쓰인다.","BLE(Bluetooth Low Energy) : 전력 소모를 크게 줄여 스마트워치·IoT 센서에 널리 활용된다.","Zigbee(지그비) : 저전력·저비용·저속도 기반으로 스마트 홈 자동화 및 센서 망에 쓰인다."],"ans":0,"exp":"[2027 출제기준: 1-6. 최신 ICT·무선 통신] Wi-Fi 6(802.11ax)/Wi-Fi 7(802.11be)은 고속·고효율 무선 랜(WLAN) 표준 규격이며, 10cm 이내 초근거리 비접촉 결제 규격은 NFC입니다. 따라서 ①이 옳지 않습니다."},{"n":47,"subj":1,"q":"다음 중 빅데이터(Big Data)의 핵심 특성(3V/5V)과 저장 기술에 대한 설명으로 옳지 않은 것은?","opts":["기본 3V는 데이터의 규모(Volume), 다양성(Variety), 속도(Velocity)를 의미한다.","데이터 레이크(Data Lake)는 반드시 관계형 테이블로 사전 정제된 정형 데이터만 저장할 수 있다.","정형 데이터뿐만 아니라 텍스트·이미지·영상·로그 같은 비정형·반정형 데이터도 분석 대상에 포함된다.","3V에 데이터의 정확성(Veracity)과 가치(Value)를 더해 5V로 확장해 설명하기도 한다."],"ans":1,"exp":"[2027 출제기준: 1-6. 디지털 정보·빅데이터] 데이터 레이크(Data Lake)는 정형·반정형·비정형 원시 데이터를 가공 전 상태 그대로 대규모 저장하는 저장소입니다. 사전 정제된 정형 데이터 중심 저장소는 데이터 웨어하우스(Data Warehouse)입니다. 따라서 ②가 옳지 않습니다."},{"n":48,"subj":1,"q":"다음 중 블록체인(Blockchain) 기술의 특징에 대한 설명으로 옳지 않은 것은?","opts":["거래 내역을 블록 단위로 묶어 이전 블록의 해시값과 연결(체인)함으로써 위·변조를 어렵게 한다.","중앙 관리 서버 없이 네트워크 참여자(노드)들이 동일한 원장을 분산 저장·검증한다.","블록체인은 중앙 집중식 관계형 DBMS를 사용해 단일 관리자가 과거 거래 기록을 임의로 수정·삭제할 수 있다.","조건이 충족되면 계약 내용을 자동 실행하는 스마트 컨트랙트(Smart Contract)에 응용된다."],"ans":2,"exp":"[2027 출제기준: 1-6. 최신 ICT·블록체인] 블록체인은 분산 원장과 암호화 해시 연결 구조로 무결성·투명성을 보장하므로 단일 주체가 임의로 과거 기록을 위·변조할 수 없습니다. 따라서 ③이 옳지 않습니다."},{"n":49,"subj":1,"q":"다음 중 현실 세계의 공장 설비·도시·제품 등을 가상 공간에 쌍둥이처럼 똑같이 구현하고, 실시간 센서 데이터를 연동해 시뮬레이션·예지 보전에 활용하는 기술은?","opts":["디지털 트윈(Digital Twin)","데이터 미러링(Data Mirroring)","클라우드 백업(Cloud Backup)","가상 사설 서버(VPS)"],"ans":0,"exp":"[2027 출제기준: 1-6. 최신 ICT·디지털 트윈] 디지털 트윈은 물리적 대상을 가상 모델로 복제해 실시간 데이터를 반영하고, 고장 예측·공정 최적화·시뮬레이션을 수행하는 ICT 융합 기술입니다. 따라서 ①이 옳습니다."},{"n":50,"subj":1,"q":"다음 중 확장현실(XR) 및 최신 ICT 융합 기술의 연결이 옳지 않은 것은?","opts":["VR(가상현실) : 전용 기기(HMD)를 착용해 완전히 컴퓨터로 생성된 가상 환경에 몰입하는 기술","AR(증강현실) : 실제 현실 화면 위에 3차원 가상 정보나 그래픽을 겹쳐서 보여 주는 기술","스마트 팩토리 : IoT·AI·빅데이터·로봇을 결합해 생산 전 공정을 지능화·자동화한 공장","MR(혼합현실) : 현실 세계를 완전히 차단하고 가상의 3D 공간만 100% 표시하는 기술"],"ans":3,"exp":"[2027 출제기준: 1-6. 최신 ICT·확장현실(XR)] 현실 세계를 완전히 차단하고 가상 공간만 표시하는 기술은 VR(가상현실)이며, MR(혼합현실)은 현실 세계와 가상 객체가 실시간으로 상호작용하도록 결합한 기술입니다. 따라서 ④가 옳지 않습니다."}];
 </script>
+<script src="./planner.js"></script>
 <script>
 (function () {
   const LS_BM_KEY = "cbt_bookmarks_v1";
@@ -1483,7 +1497,7 @@ EXAM_BANK["topic-2027-50"] = [{"n":1,"subj":1,"q":"다음 중 Windows 11의 [설
     const subjLabel = pSubjVal === "all" ? "전 과목" : `${pSubjVal}과목`;
     const statusLabelMap = { all: "전체", bookmarked: "★ 체크만", wrong: "틀린 문제", unsolved: "안 푼 문제" };
     pMobileFilterSummary.textContent = pRetrySession
-      ? `재풀이 중 (${pPool.length}문항)`
+      ? `${pRetrySession.planKey ? "플랜 학습" : "재풀이 중"} (${pPool.length}문항)`
       : `${examLabel} · ${subjLabel} · ${statusLabelMap[pStatusVal]}`;
     renderPractice();
   }
@@ -1495,7 +1509,14 @@ EXAM_BANK["topic-2027-50"] = [{"n":1,"subj":1,"q":"다음 중 Windows 11의 [설
     applyPracticeFilters(true);
   }
 
+  document.getElementById("pPlanScopeExit").addEventListener("click", () => {
+    pRetrySession=null; pUnlockedKey=null; pExamVal="all"; pSubjVal="all"; pStatusVal="all";
+    pExamFilter.value="all"; pSubjFilter.value="all"; applyPracticeFilters(true);
+  });
   function renderPractice() {
+    const planned = !!(pRetrySession && pRetrySession.planKey);
+    document.getElementById("pPlanScope").classList.toggle("hidden", !planned);
+    document.getElementById("pPlanScopeText").textContent = planned ? "오늘 플랜 · 지정 문제 "+pPool.length+"문항" : "";
     // Unified stats across ALL questions (matching Home)
     const unifiedMap = buildUnifiedRecordMap();
     let okCount = 0, badCount = 0;
@@ -2700,6 +2721,7 @@ EXAM_BANK["topic-2027-50"] = [{"n":1,"subj":1,"q":"다음 중 Windows 11의 [설
   const LS_CONCEPT_VIEW_KEY = "cbt_concept_view_v1";
   let cViewMode = loadJson(LS_CONCEPT_VIEW_KEY, "card"); // "card" | "list" | "cheat"
   let cCardIdx = 0;
+  let cPlanIds = null;
   let cSubjVal = "all";
   let cUnfinishedOnly = false;
   let cSearchVal = "";
@@ -2708,6 +2730,7 @@ EXAM_BANK["topic-2027-50"] = [{"n":1,"subj":1,"q":"다음 중 Windows 11의 [설
   function getFilteredConcepts() {
     const kw = cSearchVal.trim().toLowerCase();
     return CONCEPT_BANK.filter(c => {
+      if (cPlanIds && !cPlanIds.has(c.id)) return false;
       if (cSubjVal !== "all" && String(c.subj) !== cSubjVal) return false;
       if (cUnfinishedOnly && conceptDone[c.id]) return false;
       if (kw) {
@@ -2751,6 +2774,8 @@ EXAM_BANK["topic-2027-50"] = [{"n":1,"subj":1,"q":"다음 중 Windows 11의 [설
   }
 
   function renderConcepts() {
+    document.getElementById("cPlanScope").classList.toggle("hidden", !cPlanIds);
+    document.getElementById("cPlanScopeText").textContent = cPlanIds ? "오늘 플랜 · 지정 개념 "+cPlanIds.size+"장" : "";
     const total = CONCEPT_BANK.length;
     const doneTotal = CONCEPT_BANK.filter(c => !!conceptDone[c.id]).length;
     const pct = total ? Math.round((doneTotal / total) * 100) : 0;
@@ -3017,12 +3042,14 @@ EXAM_BANK["topic-2027-50"] = [{"n":1,"subj":1,"q":"다음 중 Windows 11의 [설
     applyFocusMode();
   });
   cSubjBtns.forEach(btn => {
-    btn.addEventListener("click", () => { cSubjVal = btn.dataset.csubj; jumpToFirstUnfinishedConcept(); renderConcepts(); });
+    btn.addEventListener("click", () => { cPlanIds = null; cSubjVal = btn.dataset.csubj; jumpToFirstUnfinishedConcept(); renderConcepts(); });
   });
+  document.getElementById("cPlanScopeExit").addEventListener("click", () => { cPlanIds=null; cSubjVal="all"; cUnfinishedOnly=false; cSearchVal=""; cSearchInput.value=""; jumpToFirstUnfinishedConcept(); renderConcepts(); });
   cUnfinishedToggle.addEventListener("click", () => { cUnfinishedOnly = !cUnfinishedOnly; cCardIdx = 0; renderConcepts(); });
   cViewBtns.forEach(btn => {
     btn.addEventListener("click", () => {
       cViewMode = btn.dataset.cview;
+      if (cViewMode === "cheat") cPlanIds = null;
       saveJson(LS_CONCEPT_VIEW_KEY, cViewMode);
       applyFocusMode();
     });
@@ -3100,6 +3127,7 @@ EXAM_BANK["topic-2027-50"] = [{"n":1,"subj":1,"q":"다음 중 Windows 11의 [설
         if (parsed.pl && typeof parsed.pl === "object") {
           const d = parsed.pl.date || "";
           planState = {
+            ...parsed.pl,
             date: d,
             startDate: parsed.pl.startDate || (d ? getTodayYMD() : ""),
             done: parsed.pl.done || {},
@@ -3129,9 +3157,9 @@ EXAM_BANK["topic-2027-50"] = [{"n":1,"subj":1,"q":"다음 중 Windows 11의 [설
         if (parsed.pl && typeof parsed.pl === "object") {
           const d = parsed.pl.date || planState.date || "";
           planState = {
-            date: d,
-            startDate: parsed.pl.startDate || planState.startDate || (d ? getTodayYMD() : ""),
+            ...((parsed.pl.adaptive && Number(parsed.pl.adaptive.generatedAt || 0) >= Number(planState.adaptive?.generatedAt || 0)) || !planState.date ? parsed.pl : planState),
             done: { ...(planState.done || {}), ...(parsed.pl.done || {}) },
+            started: { ...(planState.started || {}), ...(parsed.pl.started || {}) },
             customDates: { ...(planState.customDates || {}), ...(parsed.pl.customDates || {}) }
           };
         }
@@ -3161,6 +3189,7 @@ EXAM_BANK["topic-2027-50"] = [{"n":1,"subj":1,"q":"다음 중 Windows 11의 [설
       saveJson(LS_PLAN_KEY, planState);
       saveJson(LS_EXAM_HISTORY_KEY, examHistory);
 
+      pRetrySession=null; cPlanIds=null;
       updateGlobalBookmarkCount();
       updatePlanButtonBadge();
       if (currentTab === "home") renderHome();
@@ -3267,6 +3296,13 @@ EXAM_BANK["topic-2027-50"] = [{"n":1,"subj":1,"q":"다음 중 Windows 11의 [설
     const now = new Date();
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     const todayYmd = toYMD(today);
+    if (planState.adaptive && Array.isArray(planState.adaptive.tasks) && planState.adaptive.version === 1) {
+      const tasks=planState.adaptive.tasks.filter(t=>t && t.action && t.itemKey && typeof t.ymd === "string");
+      const dates=[...new Set(tasks.map(t=>t.ymd))].sort();
+      const days=tasks.map(t=>({...t,id:t.itemKey,dayNum:dates.indexOf(t.ymd)+1,
+        dateLabel:formatDateLabelFromYMD(t.ymd),isToday:t.ymd===todayYmd,isOverdue:t.ymd<todayYmd&&!planState.done[t.itemKey]}));
+      return {status:"ok",diff,totalDays:dates.length,restDays:0,days,adaptive:true,analysis:planState.adaptive.analysis||{}};
+    }
     const startObj = parseLocalYMD(planState.startDate) || today;
     const targetObj = parseLocalYMD(ymd) || today;
     const spanDays = Math.max(1, Math.round((targetObj - startObj) / 86400000));
@@ -3278,9 +3314,9 @@ EXAM_BANK["topic-2027-50"] = [{"n":1,"subj":1,"q":"다음 중 Windows 11의 [설
     ];
 
     const standardPool = [
-      { key: "c-s1", phase: "1단계 · 개념", title: "1과목(컴퓨터 일반) 핵심 개념 19장", desc: "Windows 11, CPU, 네트워크, AI·윤리, 최신 ICT 기본 이론 마스터", action: { tab: "summary", cSubj: "1" } },
-      { key: "c-s2", phase: "1단계 · 개념", title: "2과목(스프레드시트) 핵심 개념 14장", desc: "표시형식·오류값·필수함수·차트·배열수식·VBA 개념 정리", action: { tab: "summary", cSubj: "2" } },
-      { key: "c-s3", phase: "1단계 · 개념", title: "3과목(데이터베이스) 핵심 개념 14장", desc: "키·정규화·입력마스크·SQL·폼/보고서 속성·매크로 정복", action: { tab: "summary", cSubj: "3" } },
+      { key: "c-s1", phase: "1단계 · 개념", title: "1과목(컴퓨터 일반) 핵심 개념 23장", desc: "Windows 11, CPU, 네트워크, AI·윤리, 최신 ICT 기본 이론 마스터", action: { tab: "summary", cSubj: "1" } },
+      { key: "c-s2", phase: "1단계 · 개념", title: "2과목(스프레드시트) 핵심 개념 20장", desc: "표시형식·오류값·필수함수·차트·배열수식·VBA 개념 정리", action: { tab: "summary", cSubj: "2" } },
+      { key: "c-s3", phase: "1단계 · 개념", title: "3과목(데이터베이스) 핵심 개념 19장", desc: "키·정규화·입력마스크·SQL·폼/보고서 속성·매크로 정복", action: { tab: "summary", cSubj: "3" } },
       { key: "p-2027-50", phase: "1단계 · 2027보충", title: "2027 개정 보충 예상 50문항 (1과목)", desc: "Windows 11(20)·AI 기초/생성형/윤리(20)·최신 ICT(10) 집중 보강", action: { tab: "practice", exam: "topic-2027-50", subj: "1", status: "all" } },
       { key: "t-func30", phase: "1단계 · 유형", title: "필수함수문제 30선 집중 풀이", desc: "매회 출제되는 Excel 핵심 함수 30문항 다지기", action: { tab: "practice", exam: "topic-func30", subj: "all", status: "all" } },
       { key: "t-calc20", phase: "1단계 · 유형", title: "필수계산문제 20선 집중 풀이", desc: "고급필터·배열수식·계산 문제 20문항 집중 훈련", action: { tab: "practice", exam: "topic-calc20", subj: "all", status: "all" } },
@@ -3389,9 +3425,37 @@ EXAM_BANK["topic-2027-50"] = [{"n":1,"subj":1,"q":"다음 중 Windows 11의 [설
     return { status: "ok", diff, totalDays, spanDays, restDays, days };
   }
 
-  function navigateFromPlan(action) {
+  function readAdaptiveSettings() {
+    const excluded=document.getElementById("planExcluded").value.split(/[,\s]+/).filter(Boolean);
+    if(excluded.some(d=>!CWPlanner.validDate(d))) throw Error("제외 날짜는 YYYY-MM-DD 형식으로 입력해 주세요.");
+    return CWPlanner.settings({weekday:document.getElementById("planWeekday").value,weekend:document.getElementById("planWeekend").value,level:document.getElementById("planLevel").value,goal:document.getElementById("planGoal").value,excluded});
+  }
+  function fillAdaptiveSettings() {
+    const cfg=CWPlanner.settings(planState.adaptive?.settings || {});
+    document.getElementById("planWeekday").value=cfg.weekday;
+    document.getElementById("planWeekend").value=cfg.weekend;
+    document.getElementById("planLevel").value=cfg.level;
+    document.getElementById("planGoal").value=cfg.goal;
+    document.getElementById("planExcluded").value=cfg.excluded.join(", ");
+  }
+  function createAdaptivePlan(target,cfg) {
+    const today=getTodayYMD();
+    const prev=(planState.adaptive?.tasks||[]).filter(t=>planState.done[t.itemKey]);
+    const next=CWPlanner.generate({start:today,target,settings:cfg,questions:ALL_QUESTIONS,concepts:CONCEPT_BANK,
+      records:Object.fromEntries(Object.entries(buildUnifiedRecordMap()).map(([k,r])=>[k,{ans:r.choice,ts:r.ts,missed:r.unansweredExam}])),conceptDone,bookmarks,exams:examHistory,previous:prev});
+    const old=(planState.adaptive?.tasks||[]).filter(t=>!planState.done[t.itemKey]).reduce((a,t)=>a+t.minutes,0);
+    const weak=next.analysis.stat.filter(s=>s.risk).map(s=>s.subj+"과목").join(", ")||"과락 위험 확인된 과목 없음";
+    if(planState.date&&!confirm("기존 완료 기록은 유지하고 남은 일정을 새로 배치합니다.\n기존 남은 계획 "+old+"분 → 새 계획 "+next.analysis.planned+"분\n"+weak+" · 미배정 신규 문제 "+next.analysis.remainingQuestions+"문항\n적용할까요?"))return false;
+    planState={date:target,startDate:today,done:{...(planState.done||{})},customDates:{},started:{...(planState.started||{})},adaptive:next};
+    saveJson(LS_PLAN_KEY,planState);updatePlanButtonBadge();renderPlanModal();renderHome();return true;
+  }
+  function navigateFromPlan(action,task=null) {
     planModal.classList.add("hidden");
     if (action.tab === "summary") {
+      cPlanIds=Array.isArray(action.ids)?new Set(action.ids):null;
+      cSearchVal=""; cSearchInput.value="";
+      if(action.kind==="cheat") cViewMode="cheat";
+      else if(cPlanIds) cViewMode="card";
       cSubjVal = action.cSubj || "all";
       cUnfinishedOnly = false;
       jumpToFirstUnfinishedConcept();
@@ -3399,6 +3463,22 @@ EXAM_BANK["topic-2027-50"] = [{"n":1,"subj":1,"q":"다음 중 Windows 11의 [설
       switchTab("summary");
     } else if (action.tab === "practice") {
       pRetrySession = null;
+      if (Array.isArray(action.keys) && task) {
+        const keys=new Set(action.keys);
+        planState.started ||= {};
+        const began=planState.started[task.itemKey] ||= Date.now();
+        saveJson(LS_PLAN_KEY,planState);
+        const answers={};
+        const map=buildUnifiedRecordMap();
+        keys.forEach(k=>{if(map[k]?.answered && (action.kind==="new" || map[k].ts>=began)) answers[k]=map[k].choice;});
+        pRetrySession={keys,answers,planKey:task.itemKey};
+        pExamVal="all";pSubjVal=action.subj||"all";pStatusVal="all";
+        pExamFilter.value=pExamVal;pSubjFilter.value=pSubjVal;
+        applyPracticeFilters(true);
+        const idx=pPool.findIndex(q=>answers[q.key]===undefined);
+        if(idx>=0){pIdx=idx;renderPractice();}
+        switchTab("practice");return;
+      }
       const savedPrac = loadJson(LS_PRAC_STATE_KEY, null);
       const preferUnsolved = action.status === "unsolved";
       pExamVal = action.exam || "all";
@@ -3420,6 +3500,7 @@ EXAM_BANK["topic-2027-50"] = [{"n":1,"subj":1,"q":"다음 중 Windows 11의 [설
       if (action.exam && EXAM_BANK[action.exam]) {
         const alreadyInProgress = currentExamSession === action.exam && !isGraded && !retryWrongMode && (examAnswers.some(a => a !== null) || currentIndex > 0 || remainingSec < 3600);
         if (!alreadyInProgress) {
+          if(!isGraded && currentExamSession!==action.exam && (examAnswers.some(a=>a!==null)||currentIndex>0||remainingSec<3600) && !confirm("다른 모의고사가 진행 중입니다. 새 모의고사로 전환할까요?"))return;
           examSessionSelect.value = action.exam;
           currentExamSession = action.exam;
           resetCurrentMockExam();
@@ -3430,6 +3511,7 @@ EXAM_BANK["topic-2027-50"] = [{"n":1,"subj":1,"q":"다음 중 Windows 11의 [설
   }
 
   function rescheduleOverdueDays(cur) {
+    if(cur.adaptive){try{createAdaptivePlan(planState.date,planState.adaptive.settings);}catch(e){alert(e.message);}return;}
     const now = new Date();
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     const remDays = cur.days.filter(d => !planState.done[d.id]);
@@ -3446,6 +3528,7 @@ EXAM_BANK["topic-2027-50"] = [{"n":1,"subj":1,"q":"다음 중 Windows 11의 [설
 
   function renderPlanModal() {
     examDateInput.value = planState.date || "";
+    fillAdaptiveSettings();
     const cur = buildCurriculum(planState.date);
     planList.innerHTML = "";
 
@@ -3456,7 +3539,7 @@ EXAM_BANK["topic-2027-50"] = [{"n":1,"subj":1,"q":"다음 중 Windows 11의 [설
         <div class="rounded-lg border border-dashed border-[var(--border)] p-6 text-center space-y-2">
           <p class="text-sm font-semibold">시험 예정일을 선택해 주세요!</p>
           <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
-            날짜를 넣고 <strong>[플랜 생성]</strong>을 누르면 남은 기간(벼락치기 1~3일 / 단기 / 30일 완성)에 맞춰 매일 풀어야 할 개념·테마·기출 커리큘럼을 자동으로 짜드립니다.
+            시험일과 공부 가능 시간을 입력하면 취약 과목, 미풀이 문제, 개념 진도에 맞춰 예상 소요 시간 내 학습 과제를 배치합니다.
           </p>
         </div>`;
       return;
@@ -3486,6 +3569,17 @@ EXAM_BANK["topic-2027-50"] = [{"n":1,"subj":1,"q":"다음 중 Windows 11의 [설
       : `${modeName} (${cur.days.length}일 플랜)`;
     planProgressText.textContent = `${doneCount} / ${cur.days.length}일 완료 (${pct}%)`;
     planProgressBar.style.width = `${pct}%`;
+    if(cur.adaptive){
+      const a=cur.analysis, left=cur.days.filter(d=>!planState.done[d.id]);
+      const today=left.filter(d=>d.isToday), todayMinutes=today.reduce((n,d)=>n+d.minutes,0);
+      planSummaryLabel.textContent="맞춤 플랜 · "+cur.totalDays+"일";
+      planProgressText.textContent=doneCount+" / "+cur.days.length+"과제 완료 ("+pct+"%)";
+      const stats=document.createElement("div");stats.className="rounded-lg border border-[var(--border)] bg-[var(--background)] p-3 text-xs space-y-1";
+      const risks=(Array.isArray(a.stat)?a.stat:[]).filter(x=>x.risk).map(x=>Number(x.subj)+"과목").join(", ");
+      stats.innerHTML='<div class="font-bold">오늘 남은 '+todayMinutes+'분 · '+today.length+'과제</div><div>전체 남은 '+left.reduce((n,d)=>n+d.minutes,0)+'분 · 배정 기준 가용 '+(Number(a.capacity)||0)+'분</div><div>과락 위험: '+(risks||"확인된 위험 없음 (기록 부족 가능)")+'</div><div>생성 시점 미배정: 개념 '+(Number(a.remainingConcept)||0)+'장, 신규 '+(Number(a.remainingQuestions)||0)+'문항, 오답 '+(Number(a.remainingWrong)||0)+'문항'+((a.mockCount||0)===0?' · 60분 모의고사 미배정':'')+'</div><div class="text-[var(--muted-foreground)]">예상 시간이며 실제 공부시간 및 합격 확률은 아닙니다. 미배정은 시간/우선순위 기준이며, 실전용 유보 세트는 신규 문제 수에서 제외됩니다.</div>';
+      planList.appendChild(stats);
+    }
+
 
     const overdueDays = cur.days.filter(d => d.isOverdue);
     if (overdueDays.length > 0) {
@@ -3494,7 +3588,7 @@ EXAM_BANK["topic-2027-50"] = [{"n":1,"subj":1,"q":"다음 중 Windows 11의 [설
       warnBar.style.borderColor = "var(--warning)";
       warnBar.style.backgroundColor = "color-mix(in srgb, var(--warning) 10%, var(--background))";
       warnBar.innerHTML = `
-        <span class="text-xs font-semibold" style="color: var(--warning);">지난 미완료(밀림) 일정이 ${overdueDays.length}일 있습니다.</span>
+        <span class="text-xs font-semibold" style="color: var(--warning);">지난 미완료(밀림) 일정이 ${overdueDays.length}${cur.adaptive?"과제":"일"} 있습니다.</span>
         <button id="reschedulePlanBtn" type="button" class="px-2.5 py-1 rounded-md text-xs font-semibold text-white cursor-pointer touch-manipulation shrink-0" style="background-color: var(--warning);">오늘부터 다시 맞추기</button>`;
       warnBar.querySelector("#reschedulePlanBtn").addEventListener("click", () => {
         rescheduleOverdueDays(cur);
@@ -3529,7 +3623,7 @@ EXAM_BANK["topic-2027-50"] = [{"n":1,"subj":1,"q":"다음 중 Windows 11의 [설
               ${d.isToday ? "오늘 · " : ""}Day ${d.dayNum} (${d.dateLabel})
             </span>
             ${overdueBadge}
-            <span class="text-[11px] font-semibold text-[var(--muted-foreground)] truncate">${escapeHtml(d.phase)}</span>
+            <span class="text-[11px] font-semibold text-[var(--muted-foreground)] truncate">${escapeHtml(d.phase)}${cur.adaptive?" · "+d.minutes+"분":""}</span>
           </div>
           <button data-pdone type="button" class="px-2 py-0.5 rounded text-[11px] font-semibold border cursor-pointer touch-manipulation shrink-0" style="${isDone ? "border-color: var(--success); background: var(--success); color: #ffffff;" : "border-color: var(--border); background: var(--card); color: var(--foreground);"}">
             ${isDone ? "✓ 완료됨" : "☐ 완료"}
@@ -3552,7 +3646,7 @@ EXAM_BANK["topic-2027-50"] = [{"n":1,"subj":1,"q":"다음 중 Windows 11의 [설
         renderPlanModal();
         if (currentTab === "home") renderHome();
       });
-      row.querySelector("[data-pgo]").addEventListener("click", () => navigateFromPlan(d.action));
+      row.querySelector("[data-pgo]").addEventListener("click", () => navigateFromPlan(d.action,d));
       planList.appendChild(row);
     });
   }
@@ -3728,12 +3822,16 @@ EXAM_BANK["topic-2027-50"] = [{"n":1,"subj":1,"q":"다음 중 Windows 11의 [설
     const todayMission = cur.days.find(d => d.isToday && !planState.done[d.id]);
     const nextUnfinished = overdueDays[0] || todayMission || cur.days.find(d => !planState.done[d.id]);
 
+    if (cur.adaptive && !cur.days.length) {
+      homePlanCard.innerHTML = '<p class="text-sm font-semibold">배정된 학습 과제가 없습니다.</p><p class="text-xs">공부 가능 시간과 시험일을 확인하거나 남은 범위를 복습하세요.</p><button id="hOpenAllPlan" class="text-xs font-semibold text-[var(--primary)]">전체 플랜 ▸</button>';
+      homePlanCard.querySelector("#hOpenAllPlan").addEventListener("click",()=>openPlanBtn.click());return;
+    }
     if (!nextUnfinished) {
       homePlanCard.innerHTML = `
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2">
             <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-[var(--success)] text-white">${ddayText}</span>
-            <span class="text-xs font-bold text-[var(--success)]">플랜 ${doneCount} / ${cur.days.length}일 모두 완료!</span>
+            <span class="text-xs font-bold text-[var(--success)]">플랜 ${doneCount} / ${cur.days.length}${cur.adaptive?"과제":"일"} 모두 완료!</span>
           </div>
           <button id="hOpenAllPlan" type="button" class="text-xs font-semibold text-[var(--primary)] cursor-pointer">전체 플랜 ▸</button>
         </div>
@@ -3760,8 +3858,8 @@ EXAM_BANK["topic-2027-50"] = [{"n":1,"subj":1,"q":"다음 중 Windows 11의 [설
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2 min-w-0">
           <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-[var(--primary)] text-[var(--primary-foreground)] shrink-0">${ddayText}</span>
-          <span class="text-xs font-bold text-[var(--muted-foreground)] truncate">진도 ${doneCount} / ${cur.days.length}일 (${pct}%)</span>
-          ${hasOverdue ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold text-white shrink-0" style="background-color: var(--warning);">밀림 ${overdueDays.length}일</span>` : ""}
+          <span class="text-xs font-bold text-[var(--muted-foreground)] truncate">진도 ${doneCount} / ${cur.days.length}${cur.adaptive?"과제":"일"} (${pct}%)</span>
+          ${hasOverdue ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold text-white shrink-0" style="background-color: var(--warning);">밀림 ${overdueDays.length}${cur.adaptive?"과제":"일"}</span>` : ""}
         </div>
         <button id="hOpenAllPlan" type="button" class="text-xs font-semibold text-[var(--primary)] cursor-pointer shrink-0">전체 플랜 ▸</button>
       </div>
@@ -3771,7 +3869,7 @@ EXAM_BANK["topic-2027-50"] = [{"n":1,"subj":1,"q":"다음 중 Windows 11의 [설
       <div class="rounded-lg border p-2.5 sm:p-3 space-y-0.5" style="border-color: ${hasOverdue ? "var(--warning)" : "var(--primary)"}; background: color-mix(in srgb, ${hasOverdue ? "var(--warning)" : "var(--primary)"} 6%, var(--background));">
         <div class="text-[11px] font-bold" style="color: ${hasOverdue ? "var(--warning)" : "var(--primary)"};">${escapeHtml(missionLabel)}</div>
         <div class="text-sm sm:text-base font-extrabold leading-snug truncate">${escapeHtml(nextUnfinished.title)}</div>
-        <div class="text-[11px] sm:text-xs text-[var(--muted-foreground)] truncate">${escapeHtml(nextUnfinished.desc)}</div>
+        <div class="text-[11px] sm:text-xs text-[var(--muted-foreground)] truncate">${escapeHtml(nextUnfinished.desc)}${cur.adaptive?" · "+nextUnfinished.minutes+"분":""}</div>
       </div>
       <div class="flex items-center gap-2">
         ${hasOverdue ? `<button id="hRescheduleBtn" type="button" class="py-2.5 px-3 rounded-lg text-xs sm:text-sm font-bold text-white cursor-pointer touch-manipulation shrink-0" style="background-color: var(--warning);">오늘부터 다시 맞추기</button>` : ""}
@@ -3782,7 +3880,7 @@ EXAM_BANK["topic-2027-50"] = [{"n":1,"subj":1,"q":"다음 중 Windows 11의 [설
       </div>`;
 
     homePlanCard.querySelector("#hOpenAllPlan").addEventListener("click", () => { renderPlanModal(); planModal.classList.remove("hidden"); pushAppHash("#plan", { cbtApp: "modal", modal: "plan" }); });
-    homePlanCard.querySelector("#hStartMissionBtn").addEventListener("click", () => navigateFromPlan(nextUnfinished.action));
+    homePlanCard.querySelector("#hStartMissionBtn").addEventListener("click", () => navigateFromPlan(nextUnfinished.action,nextUnfinished));
     const hResBtn = homePlanCard.querySelector("#hRescheduleBtn");
     if (hResBtn) {
       hResBtn.addEventListener("click", () => {
@@ -3807,6 +3905,7 @@ EXAM_BANK["topic-2027-50"] = [{"n":1,"subj":1,"q":"다음 중 Windows 11의 [설
   document.getElementById("homeGoPractice").addEventListener("click", () => switchTab("practice"));
   document.getElementById("homeGoExam").addEventListener("click", () => switchTab("exam"));
   document.getElementById("homeGoSummary").addEventListener("click", () => {
+    cPlanIds=null; cSubjVal="all"; cUnfinishedOnly=false; cSearchVal=""; cSearchInput.value="";
     jumpToFirstUnfinishedConcept();
     conceptInitialJumped = true;
     switchTab("summary");
@@ -3836,22 +3935,9 @@ EXAM_BANK["topic-2027-50"] = [{"n":1,"subj":1,"q":"다음 중 Windows 11의 [설
   planModal.addEventListener("click", e => { if (e.target === planModal) planModal.classList.add("hidden"); });
 
   savePlanDateBtn.addEventListener("click", () => {
-    const val = examDateInput.value;
-    if (!val) { alert("시험 날짜를 먼저 선택해 주세요."); return; }
-    if (planState.date !== val) {
-      // Preserve stable taskKey completions while dropping legacy positional d-* keys & customDates
-      const keptDone = {};
-      Object.entries(planState.done || {}).forEach(([k, v]) => {
-        if (v && !/^d-\d+$/.test(k)) keptDone[k] = true;
-      });
-      planState = { date: val, startDate: getTodayYMD(), done: keptDone, customDates: {} };
-    } else if (!planState.startDate) {
-      planState.startDate = getTodayYMD();
-    }
-    saveJson(LS_PLAN_KEY, planState);
-    updatePlanButtonBadge();
-    renderPlanModal();
-    if (currentTab === "home") renderHome();
+    const val=examDateInput.value;
+    if(!val){alert("시험 날짜를 먼저 선택해 주세요.");return;}
+    try{createAdaptivePlan(val,readAdaptiveSettings());}catch(e){alert(e.message);}
   });
 
   resetPlanBtn.addEventListener("click", () => {

@@ -1,8 +1,9 @@
-// sw v11 - full offline precache (local vendor/tailwind.css, no external CDN)
-const CACHE_NAME = "comhwal-cbt-v11";
+// sw v12 - full offline precache (local vendor/tailwind.css, no external CDN)
+const CACHE_NAME = "comhwal-cbt-v12";
 const PRECACHE_URLS = [
   "./",
   "./index.html",
+  "./planner.js",
   "./vendor/tailwind.css",
   "./manifest.json",
   "./icon-192.png",
@@ -37,7 +38,12 @@ self.addEventListener("fetch", (event) => {
       .then((res) => {
         if (res && res.status === 200 && res.type === "basic") {
           const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)).catch(() => {});
+          event.waitUntil(caches.open(CACHE_NAME).then(async cache => {
+            if (event.request.mode === "navigate") {
+              await cache.put("./", copy.clone()); await cache.put("./index.html", copy.clone());
+            }
+            await cache.put(event.request, copy);
+          }).catch(() => {}));
         }
         return res;
       })
